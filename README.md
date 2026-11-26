@@ -1,0 +1,62 @@
+# ⚡ zDownloader
+
+**Versão atual:** `v1.0.1`
+
+Aplicativo desktop nativo para Windows construído em **Rust + Tauri v2 + React** para baixar vídeos, áudios, legendas e playlists do **YouTube, TikTok, Instagram, Facebook, X, Twitch, Reddit e mais de 1.500 plataformas** — leve, rápido e 100% standalone (sem exigir instalação manual de dependências).
+
+---
+
+## Principais Recursos
+
+- **Qualidade máxima nativa (até 4K / 2160p):** combina automaticamente streams DASH/HLS de vídeo e áudio AAC via **FFmpeg** em `.mp4`, `.mkv` ou `.webm`.
+- **Extração de áudio:** converte para **MP3 (320 kbps)**, **M4A**, **FLAC Lossless** ou **OPUS** com capa e metadados embutidos.
+- **Playlists e Legendas:** seleção individual de itens em playlists e download/embed de legendas (`.srt` ou embutidas no vídeo).
+- **Suporte a Cookies:** leitura de cookies do navegador (Firefox/Chrome/Edge/Brave) ou importação de `cookies.txt` para Instagram, Facebook e conteúdos restritos, com fallback automático para vídeos públicos.
+- **Fila em tempo real:** acompanhamento ao vivo das etapas (*Preparando*, *Baixando* com `%`, velocidade e ETA, *Convertendo FFmpeg* e *Concluído*), cancelamento instantâneo e histórico pesquisável com filtro por plataforma.
+- **Auto-Updater nativo:** verifica novas versões automaticamente ao iniciar, valida assinatura criptográfica Minisign e atualiza em 1 clique.
+- **Segurança:** validação TLS ativa, verificação **SHA-256** de binários (`yt-dlp` e `ffmpeg`), CSP restritiva no WebView2, proteção contra injeção de flags e abertura de pasta confinada ao diretório de downloads.
+
+---
+
+## Instalação (Windows)
+
+1. Acesse a aba **[Releases](https://github.com/faabAraujo/zDownloader/releases/latest)**.
+2. Baixe o instalador `zDownloader_<versão>_x64-setup.exe`.
+3. Execute o instalador — **`yt-dlp` e `FFmpeg` já vêm embutidos**, não é necessário instalar mais nada.
+
+---
+
+## Desenvolvimento Local
+
+Pré-requisitos: **Node.js 22+** e **Rust (stable)**.
+
+```powershell
+# Instalar dependências do frontend
+npm install
+
+# Rodar app desktop nativo (Tauri v2)
+npm run tauri dev
+
+# Validar frontend e backend
+npm run build
+cargo check --manifest-path src-tauri/Cargo.toml
+```
+
+---
+
+## Histórico de Versões
+
+### `v1.0.1` — 2026-11-26
+- Atualização de validação do fluxo de **Auto-Updater** (assinatura Minisign + `latest.json` via GitHub Actions).
+- Adicionados `README.md` completo e regra obrigatória de sincronia de release (`.agents/rules/release-autoupdater.md`).
+
+### `v1.0.0` — 2026-11-26
+- Lançamento inicial do **zDownloader** (Rust + Tauri v2 + React 19).
+- Suporte a YouTube, TikTok, Instagram, Facebook e +1.500 sites via `yt-dlp` + `FFmpeg` embutidos.
+- Download de vídeos até 4K, áudio (MP3/M4A/FLAC/OPUS), playlists, legendas e cookies.
+- Interface minimalista sem bordas com barra lateral recolhível, tema escuro/claro, indicadores em tempo real de preparação/conversão FFmpeg e histórico detalhado.
+- Auditoria de segurança completa aplicada (CORS restrito, bloqueio de flag injection, TLS ativo, verificação SHA-256, CSP restritiva e confinamento do Explorer).
+
+---
+
+> **Aviso de uso:** O zDownloader atua apenas sobre streams públicos/não criptografados (não contorna DRM). Utilize apenas para arquivamento pessoal, uso educacional ou conteúdo com permissão adequada.
