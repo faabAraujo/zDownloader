@@ -1,6 +1,6 @@
 [package]
 name = "zdownloader"
-version = "1.0.1"
+version = "1.0.2"
 description = "zDownloader — Fast, native multi-platform video & audio downloader"
 authors = ["zDownloader"]
 edition = "2021"

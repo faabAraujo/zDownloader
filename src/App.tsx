@@ -12,6 +12,7 @@ import type {
 import { bridge } from './lib/bridge';
 import { useAppUpdater } from './lib/updater';
 import { Sidebar } from './components/Sidebar';
+import { Titlebar } from './components/Titlebar';
 import { ActiveTransferPill } from './components/ActiveTransferPill';
 import { UrlBar } from './components/UrlBar';
 import { InspectorCard } from './components/InspectorCard';
@@ -183,7 +184,13 @@ export function App() {
   };
 
   return (
-    <div className="z-shell">
+    <div className="z-app-frame">
+      <Titlebar
+        hasUpdate={hasUpdate}
+        updateVersion={updater.info?.version ?? null}
+        onOpenUpdate={() => setTab('settings')}
+      />
+      <div className="z-shell">
       <Sidebar
         activeTab={tab}
         onSelectTab={setTab}
@@ -444,6 +451,7 @@ export function App() {
       )}
 
       <ToastStack toasts={toasts} />
+      </div>
     </div>
   );
 }

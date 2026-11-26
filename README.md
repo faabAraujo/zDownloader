@@ -1,6 +1,6 @@
 # ⚡ zDownloader
 
-**Versão atual:** `v1.0.1`
+**Versão atual:** `v1.0.2`
 
 Aplicativo desktop nativo para Windows construído em **Rust + Tauri v2 + React** para baixar vídeos, áudios, legendas e playlists do **YouTube, TikTok, Instagram, Facebook, X, Twitch, Reddit e mais de 1.500 plataformas** — leve, rápido e 100% standalone (sem exigir instalação manual de dependências).
 
@@ -45,6 +45,10 @@ cargo check --manifest-path src-tauri/Cargo.toml
 ---
 
 ## Histórico de Versões
+
+### `v1.0.2` — 2026-11-26
+- **Janela frameless (sem barra nativa preta):** removida a barra de título padrão do Windows (`decorations: false`) e adicionada barra superior integrada ao tema do app com arraste, duplo clique para maximizar e controles customizados (`Minimizar`, `Maximizar/Restaurar` e `Fechar`).
+- **Instalador NSIS personalizado:** tema escuro Monólito Noir (`#0C0C0C`) com detalhes e barra de progresso em Solar Yellow (`#F5C428`), cantos arredondados nativos no Windows 11 e arte exclusiva de cabeçalho e barra lateral com o ícone do zDownloader.
 
 ### `v1.0.1` — 2026-11-26
 - Atualização de validação do fluxo de **Auto-Updater** (assinatura Minisign + `latest.json` via GitHub Actions).
