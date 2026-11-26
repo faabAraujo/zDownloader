@@ -1,0 +1,215 @@
+/* transitions.dev motion token scale + curated component transitions */
+:root {
+  --duration-stagger: 40ms;
+  --duration-micro: 80ms;
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-medium: 350ms;
+  --duration-slow: 400ms;
+  --duration-very-slow: 500ms;
+
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: ease-in-out;
+  --ease-out: ease-out;
+  --ease-linear: linear;
+  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+  --distance-micro: 4px;
+  --distance-small: 6px;
+  --distance-base: 8px;
+  --distance-medium: 12px;
+
+  --scale-large: 0.96;
+  --scale-medium: 0.97;
+  --scale-small: 0.98;
+
+  --blur-small: 2px;
+  --blur-medium: 3px;
+}
+
+/* ── View reveal (cross-blur enter) ── */
+@keyframes t-view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--distance-base));
+    filter: blur(var(--blur-small));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.t-view {
+  animation: t-view-enter var(--duration-fast) var(--ease-smooth-out) both;
+}
+
+/* ── Error state shake ── */
+@keyframes t-error-shake {
+  0% { transform: translateX(0); }
+  20% { transform: translateX(calc(var(--distance-small) * -1)); }
+  45% { transform: translateX(var(--distance-small)); }
+  70% { transform: translateX(calc(var(--distance-micro) * -1)); }
+  88% { transform: translateX(var(--distance-micro)); }
+  100% { transform: translateX(0); }
+}
+
+.t-shake {
+  animation: t-error-shake 340ms var(--ease-smooth-out);
+}
+
+/* ── Skeleton wave shimmer (high contrast on #19191D card) ── */
+@keyframes t-skel-wave {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.t-skel-block {
+  background: linear-gradient(
+    90deg,
+    var(--bg-panel) 20%,
+    rgba(255, 255, 255, 0.09) 50%,
+    var(--bg-panel) 80%
+  );
+  background-size: 240% 100%;
+  border-radius: 10px;
+  animation: t-skel-wave 1500ms var(--ease-linear) infinite;
+}
+
+html[data-theme='light'] .t-skel-block {
+  background: linear-gradient(
+    90deg,
+    var(--bg-card-hover) 20%,
+    rgba(0, 0, 0, 0.06) 50%,
+    var(--bg-card-hover) 80%
+  );
+  background-size: 240% 100%;
+}
+
+/* ── Shimmer status text ── */
+@keyframes t-shimmer-sweep {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.t-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--text-muted) 0%,
+    var(--text-primary) 50%,
+    var(--text-muted) 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: t-shimmer-sweep 1900ms var(--ease-linear) infinite;
+}
+
+/* ── Sliding segmented tabs (borderless tonal) ── */
+.t-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--bg-panel);
+  gap: 2px;
+}
+
+.t-tabs-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  transition: transform var(--duration-fast) var(--ease-smooth-out),
+              width var(--duration-fast) var(--ease-smooth-out);
+  pointer-events: none;
+}
+
+.t-tab-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color var(--duration-quick) var(--ease-out);
+}
+
+.t-tab-btn[aria-selected='true'] {
+  color: var(--text-primary);
+}
+
+/* ── Toast enter ── */
+@keyframes t-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(var(--scale-medium));
+    filter: blur(var(--blur-small));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.t-toast {
+  animation: t-toast-in var(--duration-medium) var(--ease-smooth-out) both;
+}
+
+/* ── Success check stroke draw ── */
+@keyframes t-check-draw {
+  from { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: 0; }
+}
+
+.t-check-path {
+  stroke-dasharray: 28;
+  stroke-dashoffset: 0;
+  animation: t-check-draw var(--duration-very-slow) var(--ease-smooth-out) both;
+}
+
+/* ── Badge pop ── */
+@keyframes t-badge-pop {
+  from { transform: scale(0.65); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.t-badge-pop {
+  animation: t-badge-pop var(--duration-fast) var(--ease-bounce) both;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spin {
+  animation: spin 900ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-view,
+  .t-shake,
+  .t-skel-block,
+  .t-shimmer,
+  .t-toast,
+  .t-check-path,
+  .t-badge-pop {
+    animation: none !important;
+  }
+  .t-tabs-pill {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,61 @@
+name: Release zDownloader
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Bundle yt-dlp and ffmpeg binaries (with SHA-256 verification)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path src-tauri/binaries | Out-Null
+          curl.exe -fsSL "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -o src-tauri/binaries/yt-dlp.exe
+          curl.exe -fsSL "https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS" -o SHA2-256SUMS
+          $expected = (Select-String -Path SHA2-256SUMS -Pattern '\syt-dlp\.exe$' | Select-Object -First 1).Line.Split()[0].ToLower()
+          $actual = (Get-FileHash -Path src-tauri/binaries/yt-dlp.exe -Algorithm SHA256).Hash.ToLower()
+          if (-not $expected -or $expected -ne $actual) { throw "yt-dlp.exe SHA-256 mismatch! expected=$expected actual=$actual" }
+          Remove-Item SHA2-256SUMS -Force
+
+          curl.exe -fsSL "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -o ffmpeg.zip
+          curl.exe -fsSL "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.sha256" -o ffmpeg.zip.sha256
+          $ffExpected = (Get-Content ffmpeg.zip.sha256).Trim().Split()[0].ToLower()
+          $ffActual = (Get-FileHash -Path ffmpeg.zip -Algorithm SHA256).Hash.ToLower()
+          if (-not $ffExpected -or $ffExpected -ne $ffActual) { throw "ffmpeg.zip SHA-256 mismatch!" }
+          Expand-Archive -Path ffmpeg.zip -DestinationPath ffmpeg_tmp -Force
+          $ff = Get-ChildItem -Path ffmpeg_tmp -Recurse -Filter "ffmpeg.exe" | Select-Object -First 1
+          Copy-Item $ff.FullName src-tauri/binaries/ffmpeg.exe
+          Remove-Item ffmpeg.zip, ffmpeg.zip.sha256, ffmpeg_tmp -Recurse -Force
+
+      - name: Build and Sign Tauri Release (NSIS + Updater)
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: 'zDownloader ${{ github.ref_name }}'
+          releaseBody: 'Instalador Windows standalone do zDownloader com yt-dlp e FFmpeg embutidos + suporte a atualização automática.'
+          releaseDraft: false
+          prerelease: false
