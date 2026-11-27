@@ -1,0 +1,174 @@
+/* ==========================================================================
+   MONÓLITO FAMILY DESIGN SYSTEM — TOKENS OFICIAIS (zDownloader)
+   Temas Oficiais da Família: Monólito Noir (monolito-noir) & Monólito Claro (monolito-claro)
+   Cor de Assinatura do Produto: Solar Yellow (#F5C428 / #EAB308)
+   ========================================================================== */
+
+:root,
+:root[data-theme="monolito-noir"],
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* ── Tipografia (Geist embutida offline + tabular-nums) ── */
+  --font-sans: 'Geist Variable', 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-sans);
+
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+  --text-2xl: 20px;
+  --text-3xl: 26px;
+  --text-display: 40px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ── Grid de Espaçamento (base 4px) ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+
+  /* ── Geometria & Raios Oficiais da Família ── */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-card: 16px;
+  --radius-panel: 22px;
+  --radius-modal: 24px;
+  --radius-pill: 999px;
+
+  /* ── Dimensões de Shell & Controles ── */
+  --titlebar-h: 46px;
+  --sidebar-w: 264px;
+  --sidebar-rail-w: 72px;
+  --nav-item-h: 38px;
+  --btn-h-sm: 32px;
+  --btn-h-md: 38px;
+  --btn-h-lg: 44px;
+  --brand-badge-size: 32px;
+  --brand-badge-radius: 10px;
+
+  /* ── Escala Unificada de Camadas (z-index) ── */
+  --z-sticky: 20;
+  --z-floating: 40;
+  --z-modal: 500;
+  --z-modal-nested: 560;
+  --z-modal-top: 620;
+  --z-popover: 720;
+  --z-lightbox: 850;
+  --z-toast: 950;
+
+  /* ── Superfícies Base — Monólito Noir (idênticas ao Notation) ── */
+  --bg-canvas: #0c0c0c;
+  --bg-sidebar: #0c0c0c;
+  --bg-panel: #131315;
+  --bg-panel-solid: #131315;
+  --bg-card: #19191d;
+  --bg-card-hover: #212026;
+  --bg-card-active: #2a2930;
+  --bg-elevated: #222128;
+  --bg-input: #1d1c21;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-active: rgba(255, 255, 255, 0.11);
+
+  /* ── Textos Base — Monólito Noir ── */
+  --text-primary: #fbfbfb;
+  --text-secondary: #a6a6a6;
+  --text-muted: #6b6b70;
+  --text-on-media: #ffffff;
+
+  /* ── Bordas Estruturais (uso restrito a grades/divisores de dados) ── */
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.18);
+
+  /* ── Assinatura do Produto: Solar Yellow ── */
+  --primary-bg: #f5c428;
+  --primary-bg-hover: #ffd347;
+  --primary-text: #0c0c0c;
+
+  --accent: #f5c428;
+  --accent-bright: #ffd347;
+  --accent-hover: #ffd347;
+  --accent-text: #0c0c0c;
+  --accent-pill-bg: #f5c428;
+  --accent-pill-text: #0c0c0c;
+  --accent-soft: rgba(245, 196, 40, 0.14);
+  --accent-border: rgba(245, 196, 40, 0.34);
+
+  /* ── Estados Semânticos Oficiais ── */
+  --success: #51d083;
+  --success-bg: rgba(81, 208, 131, 0.14);
+  --warning: #e5b84b;
+  --warning-bg: rgba(229, 184, 75, 0.15);
+  --danger: #ef6461;
+  --danger-bg: rgba(239, 100, 97, 0.14);
+
+  /* ── Elevação & Sombras ── */
+  --shadow-float: 0 20px 50px rgba(0, 0, 0, 0.55);
+  --shadow-popover: 0 18px 44px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.10);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.32);
+  --scrim-media: rgba(12, 12, 12, 0.80);
+}
+
+:root[data-theme="monolito-claro"],
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* ── Superfícies Base — Monólito Claro (hierarquia elevada borderless) ── */
+  --bg-canvas: #ececf0;
+  --bg-sidebar: #ececf0;
+  --bg-panel: #f7f7f9;
+  --bg-panel-solid: #f7f7f9;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f0f0f4;
+  --bg-card-active: #e4e4eb;
+  --bg-elevated: #ffffff;
+  --bg-input: #ffffff;
+  --bg-hover: rgba(17, 17, 20, 0.05);
+  --bg-active: rgba(17, 17, 20, 0.09);
+
+  /* ── Textos Base — Monólito Claro ── */
+  --text-primary: #111114;
+  --text-secondary: #5c5c66;
+  --text-muted: #8c8c96;
+  --text-on-media: #ffffff;
+
+  --border: rgba(17, 17, 20, 0.09);
+  --border-strong: rgba(17, 17, 20, 0.18);
+
+  /* ── Assinatura do Produto: Solar Yellow (Light) ── */
+  --primary-bg: #eab308;
+  --primary-bg-hover: #d9a006;
+  --primary-text: #111114;
+
+  --accent: #eab308;
+  --accent-bright: #ca8a04;
+  --accent-hover: #d9a006;
+  --accent-text: #111114;
+  --accent-pill-bg: #eab308;
+  --accent-pill-text: #111114;
+  --accent-soft: rgba(234, 179, 8, 0.16);
+  --accent-border: rgba(234, 179, 8, 0.36);
+
+  /* ── Estados Semânticos Oficiais (Light) ── */
+  --success: #16a34a;
+  --success-bg: rgba(22, 163, 74, 0.12);
+  --warning: #d97706;
+  --warning-bg: rgba(217, 119, 6, 0.12);
+  --danger: #dc2626;
+  --danger-bg: rgba(220, 38, 38, 0.11);
+
+  --shadow-float: 0 14px 36px rgba(17, 17, 20, 0.10);
+  --shadow-popover: 0 14px 36px rgba(17, 17, 20, 0.14), 0 0 0 1px rgba(17, 17, 20, 0.08);
+  --shadow-card: 0 1px 2px rgba(17, 17, 20, 0.06);
+  --scrim-media: rgba(17, 17, 20, 0.78);
+}

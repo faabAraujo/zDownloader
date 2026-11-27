@@ -124,7 +124,7 @@ export function InspectorCard({
           {media.thumbnail ? (
             <img src={media.thumbnail} alt={media.title} />
           ) : (
-            <div style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', color: 'var(--ink-muted)' }}>
+            <div style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', color: 'var(--text-muted)' }}>
               <Film size={28} />
             </div>
           )}
@@ -227,7 +227,7 @@ export function InspectorCard({
             </div>
 
             <div className="option-row">
-              <span style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>
+              <span style={{ fontSize: 'var(--text-md)', color: 'var(--text-secondary)' }}>
                 Formato final (muxing automático via FFmpeg)
               </span>
               <div className="pill-group">
@@ -265,7 +265,7 @@ export function InspectorCard({
         {tab === 'subtitles' && (
           <div>
             {media.subtitles.length === 0 ? (
-              <p style={{ margin: 0, color: 'var(--ink-secondary)', fontSize: 13 }}>
+              <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 'var(--text-md)' }}>
                 Nenhuma legenda disponível para este vídeo.
               </p>
             ) : (
@@ -371,7 +371,7 @@ export function InspectorCard({
 
         <button
           type="button"
-          className="btn btn-primary"
+          className="btn btn-primary btn-lg"
           onClick={handleDownload}
           disabled={media.isPlaylist && selectedIndices.length === 0}
         >

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isTauri } from './bridge';
 
-export const APP_VERSION = '1.0.2';
+export const APP_VERSION = '1.1.0';
 
 export type UpdateStage =
   | 'idle'

@@ -21,8 +21,21 @@ import { HistoryView } from './components/HistoryView';
 import { SettingsView } from './components/SettingsView';
 import { ToastStack } from './components/ToastStack';
 
+type FamilyTheme = 'monolito-noir' | 'monolito-claro';
+const THEME_STORAGE_KEY = 'zdownloader:theme';
+
+function loadInitialTheme(): FamilyTheme {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'monolito-claro' || saved === 'light') return 'monolito-claro';
+  } catch {
+    // ignore storage errors
+  }
+  return 'monolito-noir';
+}
+
 export function App() {
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<FamilyTheme>(loadInitialTheme);
   const [tab, setTab] = useState<NavTab>('capture');
   const [url, setUrl] = useState('');
   const [inspecting, setInspecting] = useState(false);
@@ -70,6 +83,11 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // ignore storage errors
+    }
   }, [theme]);
 
   useEffect(() => {
@@ -200,7 +218,9 @@ export function App() {
         engine={engine}
         settings={settings}
         theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onToggleTheme={() =>
+          setTheme((t) => (t === 'monolito-noir' ? 'monolito-claro' : 'monolito-noir'))
+        }
         onOpenDownloadsDir={() => {
           if (settings?.outputDir) bridge.openPath(settings.outputDir);
         }}

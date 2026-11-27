@@ -1,6 +1,6 @@
 ; Tema Escuro Oficial do Instalador zDownloader — Monolito Noir + Solar Yellow
-; Canvas: #0C0C0C | Panel: #131315 | Track: #1D1C22 | Accent: #F5C428
-; Text Primary: #FBFBFB | Text Secondary: #A6A6AC
+; Canvas: #0C0C0C | Panel: #131315 | Track: #1D1C21 | Accent: #F5C428
+; Text Primary: #FBFBFB | Text Secondary: #A6A6A6
 
 !define MUI_BGCOLOR "0C0C0C"
 !define MUI_TEXTCOLOR "FBFBFB"
@@ -28,7 +28,7 @@ Function ZDownloaderDarkGuiInit
   GetDlgItem $0 $HWNDPARENT 1037
   SetCtlColors $0 FBFBFB 0C0C0C
   GetDlgItem $0 $HWNDPARENT 1038
-  SetCtlColors $0 A6A6AC 0C0C0C
+  SetCtlColors $0 A6A6A6 0C0C0C
 
   ; Rodape / marca d'agua (1028) em Solar Yellow #F5C428
   GetDlgItem $0 $HWNDPARENT 1028
@@ -46,12 +46,12 @@ FunctionEnd
 ; Personaliza a barra de progresso e o botao de detalhes na pagina de instalacao
 !macro NSIS_HOOK_PREINSTALL
   FindWindow $0 "#32770" "" $HWNDPARENT
-  ; Barra de progresso (1004): desativa tema padrao para aplicar Solar Yellow #F5C428 sobre trilha escura #1D1C22
-  ; (COLORREF Win32 usa formato BGR: #F5C428 -> 0x28C4F5 | #1D1C22 -> 0x221C1D)
+  ; Barra de progresso (1004): desativa tema padrao para aplicar Solar Yellow #F5C428 sobre trilha escura #1D1C21
+  ; (COLORREF Win32 usa formato BGR: #F5C428 -> 0x28C4F5 | #1D1C21 -> 0x211C1D)
   GetDlgItem $1 $0 1004
   System::Call 'uxtheme::SetWindowTheme(p $1, w "", w "")'
   SendMessage $1 0x0409 0 0x28C4F5
-  SendMessage $1 0x2001 0 0x221C1D
+  SendMessage $1 0x2001 0 0x211C1D
   ; Botao "Mostrar detalhes" (1027) com tema escuro arredondado
   GetDlgItem $1 $0 1027
   System::Call 'uxtheme::SetWindowTheme(p $1, w "DarkMode_Explorer", w "")'

@@ -24,7 +24,7 @@ export function ActiveTransferPill({
           {task.thumbnail ? (
             <img src={task.thumbnail} alt="" />
           ) : (
-            <div style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', color: 'var(--ink-muted)' }}>
+            <div style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', color: 'var(--text-muted)' }}>
               <Film size={16} />
             </div>
           )}
@@ -49,13 +49,13 @@ export function ActiveTransferPill({
               alignItems: 'center',
               gap: 8,
               fontSize: 11,
-              color: 'var(--ink-secondary)',
+              color: 'var(--text-secondary)',
               marginTop: 2,
             }}
           >
             <span>{task.formatLabel}</span>
             <span>·</span>
-            <span style={{ color: 'var(--ink-primary)', fontWeight: 600 }}>
+            <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
               {Math.round(task.progress)}%
             </span>
             {task.speed && <span>{task.speed}</span>}

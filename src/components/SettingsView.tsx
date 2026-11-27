@@ -10,6 +10,14 @@ import {
 } from 'lucide-react';
 import type { AppSettings, EngineStatus } from '../types';
 import { APP_VERSION, type UpdaterState } from '../lib/updater';
+import { CustomSelect } from './CustomSelect';
+
+const BROWSER_OPTIONS = [
+  { value: 'firefox', label: 'Firefox', badge: 'Recomendado' },
+  { value: 'chrome', label: 'Chrome (fechar antes no Windows)' },
+  { value: 'edge', label: 'Edge (fechar antes no Windows)' },
+  { value: 'brave', label: 'Brave (fechar antes no Windows)' },
+];
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -268,22 +276,17 @@ export function SettingsView({
           {draft.cookieMode === 'browser' && (
             <div className="field" style={{ marginBottom: 0 }}>
               <label htmlFor="browserSelect">Navegador instalado</label>
-              <select
+              <CustomSelect
                 id="browserSelect"
-                className="select-input"
                 value={draft.cookieBrowser}
-                onChange={(e) =>
+                options={BROWSER_OPTIONS}
+                onChange={(val) =>
                   setDraft({
                     ...draft,
-                    cookieBrowser: e.target.value as AppSettings['cookieBrowser'],
+                    cookieBrowser: val as AppSettings['cookieBrowser'],
                   })
                 }
-              >
-                <option value="firefox">Firefox (Recomendado no Windows)</option>
-                <option value="chrome">Chrome (precisa estar fechado no Windows)</option>
-                <option value="edge">Edge (precisa estar fechado no Windows)</option>
-                <option value="brave">Brave (precisa estar fechado no Windows)</option>
-              </select>
+              />
               <p style={{ marginTop: 10, fontSize: 12.5, color: 'var(--text-muted)' }}>
                 Para vídeos públicos do YouTube o zDownloader faz fallback automático sem cookies. Para Instagram/Facebook no Windows, prefira Firefox ou cookies.txt.
               </p>

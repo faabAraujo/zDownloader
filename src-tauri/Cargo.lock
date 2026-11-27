@@ -5457,7 +5457,7 @@ dependencies = [
 
 [[package]]
 name = "zdownloader"
-version = "1.0.2"
+version = "1.1.0"
 dependencies = [
  "axum",
  "chrono",

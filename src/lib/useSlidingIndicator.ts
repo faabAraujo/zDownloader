@@ -18,13 +18,8 @@ function computeBox(el: HTMLElement | null): IndicatorBox | null {
   };
 }
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
+const SLIDE_TRANSITION =
+  'transform 300ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms cubic-bezier(0.22, 1, 0.36, 1), height 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease';
 
 interface UseSlidingIndicatorOptions {
   containerRef: React.RefObject<HTMLElement | null>;
@@ -47,10 +42,13 @@ export function useSlidingIndicator({
   const applyInstant = (pill: HTMLSpanElement, box: IndicatorBox) => {
     activeAnimRef.current?.cancel();
     activeAnimRef.current = null;
+    pill.style.transition = 'none';
     pill.style.transform = `translate3d(${box.x}px, ${box.y}px, 0)`;
     pill.style.width = `${box.width}px`;
     pill.style.height = `${box.height}px`;
     pill.style.opacity = '1';
+    void pill.offsetWidth;
+    pill.style.transition = SLIDE_TRANSITION;
     lastBoxRef.current = box;
   };
 
@@ -82,7 +80,7 @@ export function useSlidingIndicator({
         Math.abs(nextBox.width - prevBox.width) > 0.5 ||
         Math.abs(nextBox.height - prevBox.height) > 0.5);
 
-    if (!prevBox || layoutChanged || !moved || prefersReducedMotion() || typeof pill.animate !== 'function') {
+    if (!prevBox || layoutChanged || !moved) {
       applyInstant(pill, nextBox);
       return;
     }
@@ -104,63 +102,72 @@ export function useSlidingIndicator({
     }
 
     const dy = Math.abs(nextBox.y - startBox.y);
-    const midX = startBox.x + (nextBox.x - startBox.x) * 0.55;
-    const midY = startBox.y + (nextBox.y - startBox.y) * 0.55;
-    const midWidth = startBox.width + (nextBox.width - startBox.width) * 0.55;
-    const midHeight = startBox.height + (nextBox.height - startBox.height) * 0.55;
 
-    pill.style.transform = `translate3d(${nextBox.x}px, ${nextBox.y}px, 0)`;
-    pill.style.width = `${nextBox.width}px`;
-    pill.style.height = `${nextBox.height}px`;
-    pill.style.opacity = '1';
+    if (typeof pill.animate === 'function') {
+      pill.style.transition = 'opacity 160ms ease';
+      pill.style.transform = `translate3d(${nextBox.x}px, ${nextBox.y}px, 0)`;
+      pill.style.width = `${nextBox.width}px`;
+      pill.style.height = `${nextBox.height}px`;
+      pill.style.opacity = '1';
 
-    const keyframes: Keyframe[] =
-      dy > 18
-        ? [
-            {
-              transform: `translate3d(${startBox.x}px, ${startBox.y}px, 0) scaleX(1) scaleY(1)`,
-              width: `${startBox.width}px`,
-              height: `${startBox.height}px`,
-            },
-            {
-              offset: 0.42,
-              transform: `translate3d(${midX}px, ${midY}px, 0) scaleX(0.985) scaleY(1.1)`,
-              width: `${midWidth}px`,
-              height: `${midHeight}px`,
-            },
-            {
-              transform: `translate3d(${nextBox.x}px, ${nextBox.y}px, 0) scaleX(1) scaleY(1)`,
-              width: `${nextBox.width}px`,
-              height: `${nextBox.height}px`,
-            },
-          ]
-        : [
-            {
-              transform: `translate3d(${startBox.x}px, ${startBox.y}px, 0)`,
-              width: `${startBox.width}px`,
-              height: `${startBox.height}px`,
-            },
-            {
-              transform: `translate3d(${nextBox.x}px, ${nextBox.y}px, 0)`,
-              width: `${nextBox.width}px`,
-              height: `${nextBox.height}px`,
-            },
-          ];
+      const midX = startBox.x + (nextBox.x - startBox.x) * 0.55;
+      const midY = startBox.y + (nextBox.y - startBox.y) * 0.55;
+      const midWidth = startBox.width + (nextBox.width - startBox.width) * 0.55;
+      const midHeight = startBox.height + (nextBox.height - startBox.height) * 0.55;
 
-    const duration = dy > 160 ? 360 : 300;
-    const anim = pill.animate(keyframes, {
-      duration,
-      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-    });
+      const keyframes: Keyframe[] =
+        dy > 18
+          ? [
+              {
+                transform: `translate3d(${startBox.x}px, ${startBox.y}px, 0) scaleX(1) scaleY(1)`,
+                width: `${startBox.width}px`,
+                height: `${startBox.height}px`,
+              },
+              {
+                offset: 0.42,
+                transform: `translate3d(${midX}px, ${midY}px, 0) scaleX(0.985) scaleY(1.1)`,
+                width: `${midWidth}px`,
+                height: `${midHeight}px`,
+              },
+              {
+                transform: `translate3d(${nextBox.x}px, ${nextBox.y}px, 0) scaleX(1) scaleY(1)`,
+                width: `${nextBox.width}px`,
+                height: `${nextBox.height}px`,
+              },
+            ]
+          : [
+              {
+                transform: `translate3d(${startBox.x}px, ${startBox.y}px, 0)`,
+                width: `${startBox.width}px`,
+                height: `${startBox.height}px`,
+              },
+              {
+                transform: `translate3d(${nextBox.x}px, ${nextBox.y}px, 0)`,
+                width: `${nextBox.width}px`,
+                height: `${nextBox.height}px`,
+              },
+            ];
 
-    activeAnimRef.current = anim;
-    lastBoxRef.current = nextBox;
-
-    anim.onfinish = () => {
-      if (activeAnimRef.current === anim) {
-        activeAnimRef.current = null;
-      }
-    };
+      const duration = dy > 160 ? 360 : 300;
+      const anim = pill.animate(keyframes, {
+        duration,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      });
+      activeAnimRef.current = anim;
+      lastBoxRef.current = nextBox;
+      anim.onfinish = () => {
+        if (activeAnimRef.current === anim) {
+          activeAnimRef.current = null;
+        }
+      };
+    } else {
+      pill.style.transition = SLIDE_TRANSITION;
+      pill.style.transform = `translate3d(${nextBox.x}px, ${nextBox.y}px, 0)`;
+      pill.style.width = `${nextBox.width}px`;
+      pill.style.height = `${nextBox.height}px`;
+      pill.style.opacity = '1';
+      lastBoxRef.current = nextBox;
+    }
   }, [containerRef, activeSelector, activeKey, layoutKey]);
 
   useEffect(() => {
@@ -168,15 +175,13 @@ export function useSlidingIndicator({
     if (!container || typeof ResizeObserver === 'undefined') return;
 
     let lastW = container.clientWidth;
-    let lastH = container.clientHeight;
 
     const ro = new ResizeObserver(() => {
       const nextW = container.clientWidth;
-      const nextH = container.clientHeight;
-      if (nextW === lastW && nextH === lastH) return;
+      if (Math.abs(nextW - lastW) < 1) return;
       lastW = nextW;
-      lastH = nextH;
 
+      if (activeAnimRef.current) return;
       const pill = indicatorRef.current;
       if (!pill) return;
       const activeEl = container.querySelector<HTMLElement>(activeSelector);

@@ -21,7 +21,7 @@ interface SidebarProps {
   hasUpdate?: boolean;
   engine: EngineStatus | null;
   settings: AppSettings | null;
-  theme: 'dark' | 'light';
+  theme: 'monolito-noir' | 'monolito-claro';
   onToggleTheme: () => void;
   onOpenDownloadsDir: () => void;
 }
@@ -107,7 +107,7 @@ export function Sidebar({
             title="zDownloader"
           >
             <div className="z-brand-icon" aria-hidden="true">
-              <Zap size={19} fill="currentColor" strokeWidth={2.2} />
+              <Zap size={17} fill="currentColor" strokeWidth={2.2} />
             </div>
             {!collapsed && <span className="z-brand-name">zDownloader</span>}
           </button>
@@ -119,7 +119,7 @@ export function Sidebar({
             title={collapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
             aria-label={collapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
           >
-            {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
           </button>
         </div>
 
@@ -135,7 +135,7 @@ export function Sidebar({
             title="Início"
           >
             <span className="z-nav-left">
-              <Zap size={18} />
+              <Zap size={16} />
               {!collapsed && 'Início'}
             </span>
           </button>
@@ -147,7 +147,7 @@ export function Sidebar({
             title="Fila"
           >
             <span className="z-nav-left">
-              <Layers size={18} />
+              <Layers size={16} />
               {!collapsed && 'Fila'}
             </span>
             {!collapsed && activeCount > 0 && (
@@ -162,7 +162,7 @@ export function Sidebar({
             title="Histórico"
           >
             <span className="z-nav-left">
-              <Clock size={18} />
+              <Clock size={16} />
               {!collapsed && 'Histórico'}
             </span>
             {!collapsed && historyCount > 0 && (
@@ -177,7 +177,7 @@ export function Sidebar({
             title="Ajustes"
           >
             <span className="z-nav-left">
-              <SlidersHorizontal size={18} />
+              <SlidersHorizontal size={16} />
               {!collapsed && 'Ajustes'}
             </span>
             {!collapsed && hasUpdate && (
@@ -210,17 +210,17 @@ export function Sidebar({
             title="Abrir pasta de downloads"
             aria-label="Abrir pasta de downloads"
           >
-            <FolderOpen size={17} />
+            <FolderOpen size={15} />
           </button>
           <button
             type="button"
             className="z-icon-btn"
             data-flip-id="theme"
             onClick={onToggleTheme}
-            title={theme === 'dark' ? 'Tema claro' : 'Tema escuro'}
+            title={theme === 'monolito-noir' ? 'Monólito Claro' : 'Monólito Noir'}
             aria-label="Alternar tema"
           >
-            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+            {theme === 'monolito-noir' ? <Sun size={15} /> : <Moon size={15} />}
           </button>
         </div>
       </div>

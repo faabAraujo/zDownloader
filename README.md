@@ -1,6 +1,6 @@
 # ⚡ zDownloader
 
-**Versão atual:** `v1.0.2`
+**Versão atual:** `v1.1.0`
 
 Aplicativo desktop nativo para Windows construído em **Rust + Tauri v2 + React** para baixar vídeos, áudios, legendas e playlists do **YouTube, TikTok, Instagram, Facebook, X, Twitch, Reddit e mais de 1.500 plataformas** — leve, rápido e 100% standalone (sem exigir instalação manual de dependências).
 
@@ -45,6 +45,11 @@ cargo check --manifest-path src-tauri/Cargo.toml
 ---
 
 ## Histórico de Versões
+
+### `v1.1.0` — 2026-11-26
+- **DNA Visual Unificado (Família Monólito):** alinhamento 1:1 com o Notation usando fonte **Geist Variable** embutida offline (`@fontsource-variable/geist`, zero Google Fonts CDN), arquitetura modular `tokens.css` + `motion.css` + `app.css` com zero hex hardcoded e governança permanente em [DESIGN_DNA.md](./DESIGN_DNA.md) e `.agents/rules/design-dna.md`.
+- **Alinhamento de Shell & Componentes:** titlebar unificada em `46px` com controles circulares `30×30px` e dot de update pulsante; sidebar `264px` / rail `72px` com logo squircle neutro `32×32px`, itens `38px` (`16px` ícones) e pílula deslizante corrigida; novo componente `CustomSelect` via Portal substituindo `<select>` nativo nos Ajustes; toasts centralizados na base em pílula borderless; persistência automática dos temas oficiais `monolito-noir` e `monolito-claro`.
+- **Correções & Ícones Desktop:** corrigidas 9 variáveis CSS órfãs (`--ink-*`, `--ok`, `--err`) e regenerados os ícones desktop em proporção padronizada (`81,25%` squircle) para a barra de tarefas do Windows 11.
 
 ### `v1.0.2` — 2026-11-26
 - **Janela frameless (sem barra nativa preta):** removida a barra de título padrão do Windows (`decorations: false`) e adicionada barra superior integrada ao tema do app com arraste, duplo clique para maximizar e controles customizados (`Minimizar`, `Maximizar/Restaurar` e `Fechar`).

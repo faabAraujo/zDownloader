@@ -60,7 +60,7 @@ export function UrlBar({
   return (
     <form className="url-form" onSubmit={handleSubmit}>
       <div className={`url-capsule ${error ? 'has-error' : ''} ${shaking ? 't-shake' : ''}`}>
-        <Link2 size={17} style={{ color: 'var(--ink-muted)', flexShrink: 0 }} />
+        <Link2 size={17} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
 
         <input
           ref={inputRef}
@@ -108,7 +108,7 @@ export function UrlBar({
           </button>
         )}
 
-        <button type="submit" className="btn btn-primary" disabled={loading}>
+        <button type="submit" className="btn btn-primary btn-lg" disabled={loading}>
           {loading ? <Loader2 size={15} className="spin" /> : <Search size={15} />}
           {loading ? 'Analisando' : 'Analisar'}
         </button>
