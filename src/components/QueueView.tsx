@@ -1,4 +1,4 @@
-import { Film, FolderOpen, Layers, Loader2, Trash2, X } from 'lucide-react';
+import { Film, FolderOpen, Layers, Loader2, Trash2, X } from './icons/solarIcons';
 import type { DownloadTask } from '../types';
 
 interface QueueViewProps {
@@ -31,7 +31,7 @@ export function QueueView({ tasks, onCancel, onRemove, onOpenPath }: QueueViewPr
   if (tasks.length === 0) {
     return (
       <div className="empty-box t-view">
-        <Layers size={28} style={{ marginBottom: 10, opacity: 0.5 }} />
+        <Layers size={30} weight="BoldDuotone" style={{ marginBottom: 10, color: 'var(--accent)', opacity: 0.75 }} />
         <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>
           Fila vazia
         </div>
@@ -50,7 +50,9 @@ export function QueueView({ tasks, onCancel, onRemove, onOpenPath }: QueueViewPr
           task.status === 'preparing' ||
           task.status === 'downloading' ||
           task.status === 'merging';
-        const isIndeterminate = task.status === 'preparing' || task.status === 'merging';
+        const isPlaylist = Boolean(task.playlistTotal && task.playlistTotal > 1);
+        const isIndeterminate =
+          task.status === 'preparing' || (task.status === 'merging' && !isPlaylist);
 
         return (
           <article key={task.id} className="z-media-card">
@@ -73,7 +75,7 @@ export function QueueView({ tasks, onCancel, onRemove, onOpenPath }: QueueViewPr
 
                 <div className="z-detail-grid" style={{ marginTop: 8 }}>
                   <span className={`status-pill ${task.status}`}>
-                    {isIndeterminate && <Loader2 size={12} className="spin" />}
+                    {(isIndeterminate || task.status === 'merging') && <Loader2 size={12} className="spin" />}
                     {task.status === 'completed' && (
                       <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
                         <path
@@ -89,6 +91,12 @@ export function QueueView({ tasks, onCancel, onRemove, onOpenPath }: QueueViewPr
                     {statusText(task)}
                   </span>
 
+                  {isPlaylist && task.playlistIndex && task.playlistTotal && (
+                    <span className="playlist-track-pill mono">
+                      Faixa {task.playlistIndex}/{task.playlistTotal}
+                    </span>
+                  )}
+
                   <span className="mono">{task.formatLabel}</span>
                   {task.totalSize && task.totalSize !== 'N/A' && (
                     <span className="mono">{task.totalSize}</span>
@@ -99,17 +107,25 @@ export function QueueView({ tasks, onCancel, onRemove, onOpenPath }: QueueViewPr
                   {task.status === 'downloading' && task.eta && (
                     <span className="mono">ETA {task.eta}</span>
                   )}
-                  {task.status === 'downloading' && (
+                  {(task.status === 'downloading' || (task.status === 'merging' && isPlaylist)) && (
                     <span className="mono" style={{ color: 'var(--text-primary)', fontWeight: 700 }}>
                       {Math.round(task.progress)}%
                     </span>
                   )}
                 </div>
 
-                {isActive && task.stageDetail && (
+                {(isActive || task.status === 'completed') && task.stageDetail && (
                   <div
                     className={isIndeterminate ? 't-shimmer' : ''}
-                    style={{ marginTop: 8, fontSize: 12.5, color: 'var(--text-secondary)' }}
+                    style={{
+                      marginTop: 8,
+                      fontSize: 12.5,
+                      color: isPlaylist && isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                    title={task.stageDetail}
                   >
                     {task.stageDetail}
                   </div>
@@ -124,7 +140,7 @@ export function QueueView({ tasks, onCancel, onRemove, onOpenPath }: QueueViewPr
                         ? 'err'
                         : task.status === 'preparing'
                         ? 'indeterminate'
-                        : task.status === 'merging'
+                        : task.status === 'merging' && !isPlaylist
                         ? 'converting'
                         : ''
                     }`}

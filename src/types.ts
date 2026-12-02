@@ -41,6 +41,8 @@ export interface MediaInfo {
   playlistEntries: PlaylistEntry[];
 }
 
+export const MAX_PLAYLIST_SELECTION = 50;
+
 export interface DownloadRequest {
   url: string;
   title: string;
@@ -53,6 +55,8 @@ export interface DownloadRequest {
   subtitleLangs: string[];
   embedSubtitles: boolean;
   playlistItems?: string;
+  playlistTotal?: number;
+  skipThumbnail?: boolean;
   outputDir?: string;
 }
 
@@ -81,6 +85,10 @@ export interface DownloadTask {
   outputPath?: string;
   error?: string;
   createdAt: string;
+  playlistIndex?: number;
+  playlistTotal?: number;
+  currentItemTitle?: string;
+  itemProgress?: number;
 }
 
 export interface AppSettings {

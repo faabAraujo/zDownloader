@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Clipboard, Link2, Loader2, Search, X } from 'lucide-react';
+import { Clipboard, Link2, Loader2, Search, X } from './icons/solarIcons';
 import { detectPlatformFromUrl } from '../lib/platform';
 
 interface UrlBarProps {

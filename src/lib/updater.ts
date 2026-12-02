@@ -1,7 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isTauri } from './bridge';
 
-export const APP_VERSION = '1.1.0';
+export const APP_VERSION = '1.2.0';
+
+function translateUpdaterError(raw: string): string {
+  const lower = raw.toLowerCase();
+  if (lower.includes('404') || lower.includes('not found')) {
+    return 'Nenhuma atualização publicada no servidor no momento.';
+  }
+  if (
+    lower.includes('network') ||
+    lower.includes('dns') ||
+    lower.includes('timed out') ||
+    lower.includes('connection')
+  ) {
+    return 'Falha de conexão ao verificar atualizações. Verifique sua internet.';
+  }
+  if (lower.includes('signature') || lower.includes('pubkey') || lower.includes('minisign')) {
+    return 'Falha ao validar a assinatura de segurança da atualização.';
+  }
+  return `Não foi possível verificar atualizações (${raw}).`;
+}
 
 export type UpdateStage =
   | 'idle'
@@ -108,7 +127,7 @@ export function useAppUpdater() {
           stage: 'error',
           info: null,
           progressPercent: 0,
-          error: `Não foi possível verificar atualizações (${msg}).`,
+          error: translateUpdaterError(msg),
         });
       }
       return false;

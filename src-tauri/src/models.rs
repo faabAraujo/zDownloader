@@ -65,6 +65,10 @@ pub struct DownloadRequest {
     pub subtitle_langs: Vec<String>,
     pub embed_subtitles: bool,
     pub playlist_items: Option<String>,
+    #[serde(default)]
+    pub playlist_total: Option<usize>,
+    #[serde(default)]
+    pub skip_thumbnail: bool,
     pub output_dir: Option<String>,
 }
 
@@ -87,6 +91,14 @@ pub struct DownloadTask {
     pub output_path: Option<String>,
     pub error: Option<String>,
     pub created_at: String,
+    #[serde(default)]
+    pub playlist_index: Option<usize>,
+    #[serde(default)]
+    pub playlist_total: Option<usize>,
+    #[serde(default)]
+    pub current_item_title: Option<String>,
+    #[serde(default)]
+    pub item_progress: Option<f32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -114,7 +126,7 @@ impl Default for AppSettings {
             cookie_browser: "chrome".to_string(),
             cookie_file_path: String::new(),
             max_concurrent: 3,
-            embed_thumbnail: true,
+            embed_thumbnail: false,
             embed_metadata: true,
         }
     }

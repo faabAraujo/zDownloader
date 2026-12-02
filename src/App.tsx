@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, ChevronDown, Trash2, Zap } from 'lucide-react';
+import {
+  AlertCircle,
+  ChevronDown,
+  Clock,
+  Layers,
+  Plus,
+  SlidersHorizontal,
+  Trash2,
+  Zap,
+} from './components/icons/solarIcons';
 import type {
   AppSettings,
   DownloadRequest,
@@ -241,7 +250,7 @@ export function App() {
               {!media && !inspecting && (
                 <div className="home-lockup">
                   <div className="home-bolt" aria-hidden="true">
-                    <Zap size={26} fill="currentColor" strokeWidth={2.2} />
+                    <Zap size={26} weight="BoldDuotone" />
                   </div>
                   <h1 className="home-wordmark">zDownloader</h1>
                 </div>
@@ -318,20 +327,28 @@ export function App() {
 
         {tab === 'queue' && (
           <div className="z-page t-view">
-            <header className="z-hero-card">
-              <div>
-                <h1 className="z-page-title">Fila de downloads</h1>
-                <p className="z-page-sub">
-                  Acompanhe velocidade, progresso e mesclagem FFmpeg em tempo real.
-                </p>
+            <header className="view-header">
+              <div className="view-header-lead">
+                <div className="view-header-icon" aria-hidden="true">
+                  <Layers size={24} weight="BoldDuotone" />
+                </div>
+                <div>
+                  <h1 className="view-title">Fila de downloads</h1>
+                  <p className="view-subtitle">
+                    Acompanhe velocidade, faixa atual, progresso e mesclagem FFmpeg em tempo real.
+                  </p>
+                </div>
               </div>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setTab('capture')}
-              >
-                + Novo download
-              </button>
+              <div className="view-header-actions">
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => setTab('capture')}
+                >
+                  <Plus size={14} />
+                  Novo download
+                </button>
+              </div>
             </header>
 
             <QueueView
@@ -345,47 +362,53 @@ export function App() {
 
         {tab === 'history' && (
           <div className="z-page t-view">
-            <header className="z-hero-card">
-              <div>
-                <h1 className="z-page-title">Histórico</h1>
-                <p className="z-page-sub">
-                  Seus vídeos e áudios baixados com detalhes completos e acesso rápido à pasta.
-                </p>
-                {historyTasks.length > 0 && (
-                  <div style={{ marginTop: 16 }}>
-                    <button
-                      type="button"
-                      className="btn btn-sm"
-                      onClick={async () => {
-                        await bridge.clearCompleted();
-                        setTasks(activeTasks);
-                        pushToast('Histórico limpo', 'info');
-                      }}
-                    >
-                      <Trash2 size={14} />
-                      Limpar histórico
-                    </button>
-                  </div>
-                )}
+            <header className="view-header">
+              <div className="view-header-lead">
+                <div className="view-header-icon" aria-hidden="true">
+                  <Clock size={24} weight="BoldDuotone" />
+                </div>
+                <div>
+                  <h1 className="view-title">Histórico</h1>
+                  <p className="view-subtitle">
+                    Seus vídeos e áudios baixados com detalhes completos e acesso rápido à pasta.
+                  </p>
+                </div>
               </div>
 
-              <div className="z-stat-cluster">
-                <div className="z-stat-item">
-                  <span className="z-stat-num mono">{historyTasks.length}</span>
-                  <span className="z-stat-lbl">Total</span>
+              <div className="view-header-actions">
+                <div className="z-stat-cluster">
+                  <div className="z-stat-item">
+                    <span className="z-stat-num mono">{historyTasks.length}</span>
+                    <span className="z-stat-lbl">Total</span>
+                  </div>
+                  <div className="z-stat-item">
+                    <span className="z-stat-num mono" style={{ color: 'var(--success)' }}>
+                      {completedCount}
+                    </span>
+                    <span className="z-stat-lbl">Concluídos</span>
+                  </div>
+                  <div className="z-stat-item">
+                    <span className="z-stat-num mono" style={{ color: errorCount > 0 ? 'var(--danger)' : 'var(--text-muted)' }}>
+                      {errorCount}
+                    </span>
+                    <span className="z-stat-lbl">Erros</span>
+                  </div>
                 </div>
-                <div className="z-stat-item">
-                  <span className="z-stat-num mono" style={{ color: 'var(--success)' }}>
-                    {completedCount}
-                  </span>
-                  <span className="z-stat-lbl">Concluídos</span>
-                </div>
-                <div className="z-stat-item">
-                  <span className="z-stat-num mono" style={{ color: errorCount > 0 ? 'var(--danger)' : 'var(--text-muted)' }}>
-                    {errorCount}
-                  </span>
-                  <span className="z-stat-lbl">Erros</span>
-                </div>
+
+                {historyTasks.length > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={async () => {
+                      await bridge.clearCompleted();
+                      setTasks(activeTasks);
+                      pushToast('Histórico limpo', 'info');
+                    }}
+                  >
+                    <Trash2 size={14} />
+                    Limpar histórico
+                  </button>
+                )}
               </div>
             </header>
 
@@ -412,12 +435,17 @@ export function App() {
 
         {tab === 'settings' && settings && (
           <div className="z-page t-view">
-            <header className="z-hero-card">
-              <div>
-                <h1 className="z-page-title">Ajustes</h1>
-                <p className="z-page-sub">
-                  Motor local de extração, pasta de destino e autenticação por cookies.
-                </p>
+            <header className="view-header">
+              <div className="view-header-lead">
+                <div className="view-header-icon" aria-hidden="true">
+                  <SlidersHorizontal size={24} weight="BoldDuotone" />
+                </div>
+                <div>
+                  <h1 className="view-title">Ajustes</h1>
+                  <p className="view-subtitle">
+                    Motor local de extração, pasta de destino e autenticação por cookies.
+                  </p>
+                </div>
               </div>
             </header>
 

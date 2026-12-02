@@ -1,6 +1,6 @@
 # ⚡ zDownloader
 
-**Versão atual:** `v1.1.0`
+**Versão atual:** `v1.2.0`
 
 Aplicativo desktop nativo para Windows construído em **Rust + Tauri v2 + React** para baixar vídeos, áudios, legendas e playlists do **YouTube, TikTok, Instagram, Facebook, X, Twitch, Reddit e mais de 1.500 plataformas** — leve, rápido e 100% standalone (sem exigir instalação manual de dependências).
 
@@ -45,6 +45,11 @@ cargo check --manifest-path src-tauri/Cargo.toml
 ---
 
 ## Histórico de Versões
+
+### `v1.2.0` — 2026-12-02
+- **DNA Visual v2 (Alinhamento total com Notation):** migração completa da iconografia para **Solar Icons (`@solar-icons/react`)** (`BoldDuotone` em menus, cabeçalhos e estados vazios; `Outline` em controles e ações), novo cabeçalho unificado `.view-header` (`44×44px` `radius: 14px`, `21px` bold) em *Fila*, *Histórico* e *Ajustes*, rodapé da sidebar com status neutro + ícone `var(--accent)` e rolagem híbrida (`4px` sem setas + `scrollbar-gutter: stable` na lista de playlists).
+- **Playlists do YouTube aprimoradas:** exibição em tempo real da faixa atual (`Faixa X/N` + nome exato da música na Fila e na pílula flutuante), progresso global contínuo de 0% a 100%, limite explícito de **50 itens por download** (com compactação de intervalos e bloqueio visual/backend), continuação automática com `--ignore-errors` caso alguma faixa esteja indisponível e desativação do download/embutimento de capas por padrão para maior velocidade.
+- **Tradução completa de erros para Português:** novo módulo tradutor no motor (`errors.rs`) e no Auto-Updater convertendo erros técnicos do `yt-dlp`, YouTube, Instagram/Facebook, FFmpeg, rede, TLS e disco em orientações claras em português.
 
 ### `v1.1.0` — 2026-11-26
 - **DNA Visual Unificado (Família Monólito):** alinhamento 1:1 com o Notation usando fonte **Geist Variable** embutida offline (`@fontsource-variable/geist`, zero Google Fonts CDN), arquitetura modular `tokens.css` + `motion.css` + `app.css` com zero hex hardcoded e governança permanente em [DESIGN_DNA.md](./DESIGN_DNA.md) e `.agents/rules/design-dna.md`.

@@ -12,7 +12,7 @@ Os aplicativos da **Família Monólito** compartilham 100% da arquitetura visual
 
 | Produto | Cor de Assinatura (Dark) | Cor de Assinatura (Light) | Símbolo Interno |
 | :--- | :--- | :--- | :--- |
-| **Notation** | Monocromático `#FBFBFB` | Monocromático `#111114` | Camadas (`Layers`) |
+| **Notation** | Monocromático `#FBFBFB` *(+ 12 temas extras opcionais)* | Monocromático `#111114` | Camadas (`Layers`) |
 | **zDownloader** *(este repo)* | Solar Yellow `#F5C428` | Solar Yellow `#EAB308` | Raio (`Zap`) |
 
 ---
@@ -94,19 +94,28 @@ O atributo raiz obrigatório em `<html>` é `data-theme`, **sempre persistido** 
    - Largura `264px` expandida / `72px` recolhida (rail), sem bordas.
    - Cabeçalho `48px` (`padding: 6px 8px 10px 10px`) com botão de recolher `32×32px` (ícone `16px`).
    - Badge da marca `32×32px` (`radius: 10px`) com **fundo neutro `var(--bg-card)`** e raio Solar Yellow `var(--accent)`; permanece visível no topo no modo rail.
-   - Itens de menu: altura `38px`, `padding: 0 14px`, `gap: 11px`, fonte `13.5px`, ícones Lucide `16px`, pílula ativa deslizante via `useSlidingIndicator`.
-   - Rodapé sem borda com animação FLIP ao expandir/recolher e botão de status do motor em pílula (`height: 34px; border-radius: 999px;`).
-3. **Efeito Atmosférico & Scroll Infinito:**
-   - Brilho radial na Home (`.horizon-arc` / `.horizon-rim`) e nos hero cards derivado **exclusivamente** de `color-mix(in srgb, var(--accent) ...)` — proibido hex hardcoded.
-   - Scrollbars ocultas + faixa inferior `.scroll-hint-fade` com degradê na cor `--bg-panel` e pílula `28×28px` centralizada.
-4. **Controles Unificados:**
+   - Itens de menu: altura `38px`, `padding: 0 14px`, `gap: 11px`, fonte `13.5px`, ícones **Solar `BoldDuotone` `16px`**, pílula ativa deslizante via `useSlidingIndicator`.
+   - Rodapé sem borda com animação FLIP ao expandir/recolher e botão de status do motor em pílula (`height: 34px; border-radius: 999px;`) com **texto neutro e ícone na cor `var(--accent)`** (sem bolinhas verde/vermelha gritantes).
+3. **Cabeçalho Unificado das Telas Principais (`.view-header`):**
+   - Aplicado identicamente em **Fila**, **Histórico** e **Ajustes**:
+     - Container com `padding: 24px 28px 22px` e `gap: 16px` (borderless).
+     - Ícone Solar `BoldDuotone` (`24px`) dentro de badge `.view-header-icon` (`44×44px`, `radius: 14px`, `background: var(--accent-soft)`, `color: var(--accent)`).
+     - Título `.view-title` em `21px` bold (`letter-spacing: -0.022em`, `line-height: 1.18`), subtítulo `.view-subtitle` em `12.5px`, e barra de ações `.view-header-actions` com botões em `height: 32px` e filtros segmentados `.toolbar-group` (`radius: 999px; padding: 3px`) com ícone `Outline` `13px` antes do texto.
+4. **Efeito Atmosférico & Rolagem Híbrida:**
+   - Brilho radial na Home (`.horizon-arc` / `.horizon-rim`) derivado **exclusivamente** de `color-mix(in srgb, var(--accent) ...)` — proibido hex hardcoded.
+   - **Listas internas roláveis** (ex.: `.playlist-list` no `InspectorCard`): usam barra fina de `4px` arredondada **sem setas** (`::-webkit-scrollbar-button { display: none }`) e `scrollbar-gutter: stable`.
+   - **Workspace principal (fluxos longos):** mantém scrollbars nativas ocultas (`scrollbar-width: none`) acompanhadas de `.scroll-hint-fade` com degradê na cor `--bg-panel` e pílula `28×28px` centralizada.
+5. **Iconografia Oficial — Solar Icons (`@solar-icons/react` via `src/components/icons/solarIcons.tsx`):**
+   - `BoldDuotone`: itens de menu da sidebar, cabeçalhos de tela (`.view-header-icon`), estados vazios e destaques de marca.
+   - `Outline`: controles, botões de ação, filtros segmentados (`13px`), checkboxes (`Square` / `CheckSquare` `18px`), ações do rodapé e controles de janela.
+6. **Controles Unificados:**
    - **Botões:** pílula `999px` borderless em 3 alturas (`--btn-h-sm: 32px`, `--btn-h-md: 38px`, `--btn-h-lg: 44px`), `:active` `scale(0.975)`, `:disabled` `opacity: 0.42`.
    - **Selects:** sempre `<CustomSelect />` via Portal (`z-index: var(--z-popover)`). Proibido `<select>` nativo.
-   - **Checkboxes:** `18×18px`, `radius: 6px`, borderless tonal (`var(--bg-card-hover)` → `var(--accent)`).
+   - **Checkboxes:** `Square` / `CheckSquare` (`Solar Outline`, `18px`, cor `--accent` quando marcado) ou `18×18px`, `radius: 6px`, borderless tonal (`var(--bg-card-hover)` → `var(--accent)`).
    - **Switches:** `40×22px` (thumb `16px`), `role="switch"` + `aria-checked`.
    - **Toasts:** centralizados na base (`bottom: 24px; left: 50%`), pílula `999px` borderless com ícone semântico (`--success`, `--danger`, `--accent`).
    - **Acessibilidade:** `:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }`.
-5. **Ícones Desktop (Windows Taskbar) & Instalador NSIS:**
+7. **Ícones Desktop (Windows Taskbar) & Instalador NSIS:**
    - Master `1024×1024` com squircle `832×832` centralizado (`81.25%` de ocupação, `rx = 196`, margem `96px`) sobre gradiente Monólito `#1B1B20 → #0D0D10` + anel interno sutil + raio Solar Yellow `#F5C428`.
    - Instalador `src-tauri/nsis/dark-theme.nsh` sincronizado com `#0C0C0C`, `#131315`, `#1D1C21` e `#F5C428`.
 
@@ -117,7 +126,7 @@ O atributo raiz obrigatório em `<html>` é `data-theme`, **sempre persistido** 
 - **NUNCA** escrever cores hex (`#...`) ou `rgba()` em `app.css`, `motion.css` ou componentes `.tsx` (cores vivem exclusivamente em `src/styles/tokens.css`, salvo metadados de marca de plataformas externas em `platform.ts`).
 - **NUNCA** referenciar variáveis CSS inexistentes (ex.: `--ink-*`, `--ok`, `--err`).
 - **NUNCA** usar `<select>` HTML nativo — sempre usar `<CustomSelect />`.
-- **NUNCA** adicionar `border: 1px solid` em cards, inputs, painéis, sidebar, modais ou toasts.
+- **NUNCA** adicionar `border: 1px solid`, barras laterais (`border-left: 3px solid`) ou chanfros parciais (`border-right`/`border-bottom`) em cards, inputs, painéis, sidebar, rodapé da sidebar, cabeçalhos de tela, modais ou toasts.
 - **NUNCA** adicionar `<link>` de fontes externas (Google Fonts CDN) em `index.html` nem liberar domínios de fonte externa na CSP de `tauri.conf.json`.
 - **NUNCA** adicionar sons de clique/feedback sonoro de UI.
 - **NUNCA** alterar a altura da titlebar (`46px`), largura da sidebar (`264px` / `72px`) ou altura dos itens de menu (`38px`) sem espelhar no Notation.
@@ -127,10 +136,12 @@ O atributo raiz obrigatório em `<html>` é `data-theme`, **sempre persistido** 
 ## 6. Checklist de Conformidade Visual (para Novas Telas / Features / PRs)
 
 - [ ] A nova UI usa exclusivamente tokens de `src/styles/tokens.css` e `src/styles/motion.css` (`0` hex hardcoded em `app.css`)?
+- [ ] Usa **Solar Icons (`@solar-icons/react`)** com `BoldDuotone` em menus/headers/estados vazios e `Outline` em controles/ações?
 - [ ] Foi testada em **`monolito-noir`** e **`monolito-claro`** com persistência de tema?
 - [ ] Todos os botões seguem formato pílula (`999px`) e alturas `32 / 38 / 44px`?
 - [ ] Todos os selects usam `<CustomSelect />` (nenhum `<select>` nativo)?
-- [ ] Todas as superfícies são 100% borderless tonais?
+- [ ] Todas as superfícies são 100% borderless tonais (sem `border-left` decorativo ou chanfros)?
+- [ ] Listas internas roláveis usam scrollbar discreta `4px` (`scrollbar-gutter: stable`) e páginas longas usam `<ScrollHint />`?
 - [ ] A hierarquia de `z-index` usa exclusivamente `--z-*`?
 - [ ] Foco por teclado (`:focus-visible`) e atributos ARIA (`role="switch"`, `aria-checked`, `aria-live`) estão corretos?
-- [ ] `npm run build` passa sem erros?
+- [ ] `npm run build` e testes unitários passam sem erros?

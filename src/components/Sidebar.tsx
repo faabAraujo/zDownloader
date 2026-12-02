@@ -9,7 +9,7 @@ import {
   SlidersHorizontal,
   Sun,
   Zap,
-} from 'lucide-react';
+} from './icons/solarIcons';
 import type { AppSettings, EngineStatus, NavTab } from '../types';
 import { useSlidingIndicator } from '../lib/useSlidingIndicator';
 
@@ -107,7 +107,7 @@ export function Sidebar({
             title="zDownloader"
           >
             <div className="z-brand-icon" aria-hidden="true">
-              <Zap size={17} fill="currentColor" strokeWidth={2.2} />
+              <Zap size={17} weight="BoldDuotone" />
             </div>
             {!collapsed && <span className="z-brand-name">zDownloader</span>}
           </button>
@@ -135,7 +135,7 @@ export function Sidebar({
             title="Início"
           >
             <span className="z-nav-left">
-              <Zap size={16} />
+              <Zap size={16} weight="BoldDuotone" />
               {!collapsed && 'Início'}
             </span>
           </button>
@@ -147,7 +147,7 @@ export function Sidebar({
             title="Fila"
           >
             <span className="z-nav-left">
-              <Layers size={16} />
+              <Layers size={16} weight="BoldDuotone" />
               {!collapsed && 'Fila'}
             </span>
             {!collapsed && activeCount > 0 && (
@@ -162,7 +162,7 @@ export function Sidebar({
             title="Histórico"
           >
             <span className="z-nav-left">
-              <Clock size={16} />
+              <Clock size={16} weight="BoldDuotone" />
               {!collapsed && 'Histórico'}
             </span>
             {!collapsed && historyCount > 0 && (
@@ -177,7 +177,7 @@ export function Sidebar({
             title="Ajustes"
           >
             <span className="z-nav-left">
-              <SlidersHorizontal size={16} />
+              <SlidersHorizontal size={16} weight="BoldDuotone" />
               {!collapsed && 'Ajustes'}
             </span>
             {!collapsed && hasUpdate && (
@@ -195,7 +195,11 @@ export function Sidebar({
           onClick={() => onSelectTab('settings')}
           title={engine?.ready ? `yt-dlp ${engine.ytDlpVersion ?? ''} · FFmpeg pronto` : 'Instalar motor'}
         >
-          <span className={`dot ${engine?.ready ? 'ok' : 'warn'}`} />
+          <Zap
+            size={14}
+            weight="BoldDuotone"
+            style={{ color: engine?.ready ? 'var(--accent)' : 'var(--text-muted)', flexShrink: 0 }}
+          />
           {!collapsed && (
             <span>{engine?.ready ? 'Motor pronto' : 'Instalar motor'}</span>
           )}

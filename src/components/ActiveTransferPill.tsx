@@ -1,4 +1,4 @@
-import { ArrowUpRight, Film } from 'lucide-react';
+import { ArrowUpRight, Film } from './icons/solarIcons';
 import type { DownloadTask } from '../types';
 
 interface ActiveTransferPillProps {
@@ -40,7 +40,9 @@ export function ActiveTransferPill({
               textOverflow: 'ellipsis',
             }}
           >
-            {task.title}
+            {task.playlistTotal && task.playlistTotal > 1 && task.currentItemTitle
+              ? task.currentItemTitle
+              : task.title}
           </div>
           <div
             className="mono"
@@ -53,7 +55,13 @@ export function ActiveTransferPill({
               marginTop: 2,
             }}
           >
-            <span>{task.formatLabel}</span>
+            {task.playlistTotal && task.playlistTotal > 1 && task.playlistIndex ? (
+              <span style={{ color: 'var(--accent)', fontWeight: 600 }}>
+                Faixa {task.playlistIndex}/{task.playlistTotal}
+              </span>
+            ) : (
+              <span>{task.formatLabel}</span>
+            )}
             <span>·</span>
             <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
               {Math.round(task.progress)}%

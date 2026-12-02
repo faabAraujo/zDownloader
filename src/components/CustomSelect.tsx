@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronDown, Search } from 'lucide-react';
+import { Check, ChevronDown, Search } from './icons/solarIcons';
 import { useSlidingIndicator } from '../lib/useSlidingIndicator';
 
 export interface CustomSelectOption {

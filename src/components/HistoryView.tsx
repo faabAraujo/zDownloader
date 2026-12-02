@@ -9,7 +9,7 @@ import {
   RotateCcw,
   Search,
   Trash2,
-} from 'lucide-react';
+} from './icons/solarIcons';
 import type { DownloadTask } from '../types';
 
 interface HistoryViewProps {
@@ -52,7 +52,7 @@ export function HistoryView({
   if (tasks.length === 0) {
     return (
       <div className="empty-box t-view">
-        <Clock size={28} style={{ marginBottom: 10, opacity: 0.5 }} />
+        <Clock size={30} weight="BoldDuotone" style={{ marginBottom: 10, color: 'var(--accent)', opacity: 0.75 }} />
         <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>
           Nenhum download no histórico
         </div>

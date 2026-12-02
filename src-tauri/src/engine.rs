@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::process::Stdio;
 use std::sync::Arc;
 use tokio::io::{AsyncBufReadExt, BufReader};
@@ -6,11 +6,14 @@ use tokio::process::Command;
 use tokio::sync::oneshot;
 
 use crate::binaries::{app_data_dir, configure_command, ensure_yt_dlp, find_binary};
+use crate::errors::translate_error;
 use crate::models::{
     AppSettings, DownloadRequest, DownloadTask, FormatOption, MediaInfo, PlaylistEntry,
     SubtitleOption,
 };
 use crate::state::AppState;
+
+pub const MAX_PLAYLIST_SELECTION: usize = 50;
 
 fn detect_platform(url: &str, extractor: Option<&str>) -> String {
     let lower = url.to_lowercase();
@@ -104,16 +107,137 @@ fn sanitize_subtitle_langs(langs: &[String]) -> Vec<String> {
         .collect()
 }
 
-fn sanitize_playlist_items(items: &str) -> Option<String> {
+fn parse_and_compact_playlist_items(items: &str) -> Result<(String, usize), String> {
     let trimmed = items.trim();
-    if trimmed.is_empty() || trimmed.len() > 256 || trimmed.starts_with('-') {
-        return None;
+    if trimmed.is_empty() || trimmed.starts_with('-') {
+        return Err("Selecione ao menos 1 item da playlist para baixar.".to_string());
     }
-    if trimmed
+    if !trimmed
         .chars()
-        .all(|c| c.is_ascii_digit() || c == ',' || c == '-' || c == ':' || c == ' ')
+        .all(|c| c.is_ascii_digit() || c == ',' || c == '-' || c == ' ')
     {
-        Some(trimmed.to_string())
+        return Err("Seleção de itens da playlist inválida.".to_string());
+    }
+
+    let mut indices = BTreeSet::new();
+    for part in trimmed.split(',') {
+        let token = part.trim();
+        if token.is_empty() {
+            continue;
+        }
+        if let Some((start_s, end_s)) = token.split_once('-') {
+            let start = start_s
+                .trim()
+                .parse::<usize>()
+                .map_err(|_| "Intervalo de playlist inválido.".to_string())?;
+            let end = end_s
+                .trim()
+                .parse::<usize>()
+                .map_err(|_| "Intervalo de playlist inválido.".to_string())?;
+            if start == 0 || end < start {
+                return Err("Intervalo de playlist inválido.".to_string());
+            }
+            if end - start + 1 > MAX_PLAYLIST_SELECTION {
+                return Err(format!(
+                    "Limite máximo de {} itens por download de playlist. Selecione até {} faixas por vez.",
+                    MAX_PLAYLIST_SELECTION, MAX_PLAYLIST_SELECTION
+                ));
+            }
+            for idx in start..=end {
+                indices.insert(idx);
+                if indices.len() > MAX_PLAYLIST_SELECTION {
+                    return Err(format!(
+                        "Limite máximo de {} itens por download de playlist. Selecione até {} faixas por vez.",
+                        MAX_PLAYLIST_SELECTION, MAX_PLAYLIST_SELECTION
+                    ));
+                }
+            }
+        } else {
+            let idx = token
+                .parse::<usize>()
+                .map_err(|_| "Índice de playlist inválido.".to_string())?;
+            if idx == 0 {
+                return Err("Índice de playlist inválido.".to_string());
+            }
+            indices.insert(idx);
+            if indices.len() > MAX_PLAYLIST_SELECTION {
+                return Err(format!(
+                    "Limite máximo de {} itens por download de playlist. Selecione até {} faixas por vez.",
+                    MAX_PLAYLIST_SELECTION, MAX_PLAYLIST_SELECTION
+                ));
+            }
+        }
+    }
+
+    if indices.is_empty() {
+        return Err("Selecione ao menos 1 item da playlist para baixar.".to_string());
+    }
+
+    // Compact consecutive indices into ranges (e.g. 1-20,25,30-35)
+    let mut ranges: Vec<String> = Vec::new();
+    let mut iter = indices.iter().copied();
+    if let Some(first) = iter.next() {
+        let mut range_start = first;
+        let mut range_end = first;
+        for n in iter {
+            if n == range_end + 1 {
+                range_end = n;
+            } else {
+                if range_start == range_end {
+                    ranges.push(range_start.to_string());
+                } else {
+                    ranges.push(format!("{}-{}", range_start, range_end));
+                }
+                range_start = n;
+                range_end = n;
+            }
+        }
+        if range_start == range_end {
+            ranges.push(range_start.to_string());
+        } else {
+            ranges.push(format!("{}-{}", range_start, range_end));
+        }
+    }
+
+    Ok((ranges.join(","), indices.len()))
+}
+
+fn compute_playlist_progress(
+    current_idx: usize,
+    total_items: usize,
+    item_pct: f32,
+    is_merging: bool,
+) -> f32 {
+    if total_items <= 1 {
+        return if is_merging {
+            99.0
+        } else {
+            item_pct.clamp(0.0, 100.0)
+        };
+    }
+    let idx = current_idx.clamp(1, total_items);
+    let item_fraction = if is_merging {
+        0.96
+    } else {
+        (item_pct.clamp(0.0, 100.0) / 100.0) * 0.92
+    };
+    (((idx - 1) as f32 + item_fraction) / (total_items as f32) * 100.0).clamp(0.0, 99.5)
+}
+
+fn parse_downloading_item_line(line: &str) -> Option<(usize, usize)> {
+    let marker = "Downloading item ";
+    let start = line.find(marker)? + marker.len();
+    let rest = &line[start..];
+    let (idx_s, total_s) = rest.split_once(" of ")?;
+    let idx = idx_s.trim().parse::<usize>().ok()?;
+    let total = total_s
+        .trim()
+        .split_whitespace()
+        .next()?
+        .parse::<usize>()
+        .ok()?;
+    if idx > 0 && total > 0 {
+        Some((idx, total))
     } else {
         None
     }
@@ -285,11 +409,7 @@ pub async fn inspect_url(url: &str, state: &AppState) -> Result<MediaInfo, Strin
         } else {
             clean
         };
-        return Err(if msg.is_empty() {
-            "Não foi possível extrair informações dessa URL.".to_string()
-        } else {
-            msg
-        });
+        return Err(translate_error(&msg));
     }
 
     let json: serde_json::Value = serde_json::from_slice(&output.stdout)
@@ -541,6 +661,15 @@ pub async fn enqueue_download(
         return Err("URL inválida: apenas links http:// ou https:// são permitidos.".to_string());
     }
 
+    let validated_playlist = match req.playlist_items.as_deref() {
+        Some(raw) if !raw.trim().is_empty() => Some(parse_and_compact_playlist_items(raw)?),
+        _ => None,
+    };
+    let playlist_total = validated_playlist
+        .as_ref()
+        .map(|(_, count)| *count)
+        .or(req.playlist_total.filter(|&n| n > 1));
+
     let safe_container = sanitize_container(&req.container);
     let safe_audio = sanitize_audio_format(&req.audio_format);
     let id = uuid::Uuid::new_v4().to_string();
@@ -560,7 +689,11 @@ pub async fn enqueue_download(
         platform: req.platform.clone(),
         format_label,
         status: "queued".to_string(),
-        stage_detail: "Aguardando na fila...".to_string(),
+        stage_detail: if let Some(total) = playlist_total.filter(|&n| n > 1) {
+            format!("Aguardando na fila ({} faixas)...", total)
+        } else {
+            "Aguardando na fila...".to_string()
+        },
         progress: 0.0,
         speed: String::new(),
         eta: String::new(),
@@ -568,6 +701,10 @@ pub async fn enqueue_download(
         output_path: None,
         error: None,
         created_at: chrono::Local::now().format("%d/%m %H:%M").to_string(),
+        playlist_index: playlist_total.filter(|&n| n > 1).map(|_| 1),
+        playlist_total: playlist_total.filter(|&n| n > 1),
+        current_item_title: None,
+        item_progress: None,
     };
 
     state.upsert_task(task.clone()).await;
@@ -637,7 +774,14 @@ async fn execute_download_task(
     let safe_playlist = req
         .playlist_items
         .as_deref()
-        .and_then(sanitize_playlist_items);
+        .filter(|s| !s.trim().is_empty())
+        .and_then(|s| parse_and_compact_playlist_items(s).ok());
+    let is_playlist_task = safe_playlist.is_some();
+    let initial_playlist_total = safe_playlist
+        .as_ref()
+        .map(|(_, count)| *count)
+        .or(req.playlist_total)
+        .unwrap_or(1);
     let safe_url = req.url.trim().to_string();
 
     let output_template = std::path::Path::new(&out_dir)
@@ -649,6 +793,7 @@ async fn execute_download_task(
     let mut was_cancelled = false;
     let mut final_ok = false;
     let mut final_err = String::new();
+    let mut final_note = String::new();
 
     for attempt in 0..2 {
         let mut cmd = Command::new(&yt_dlp);
@@ -658,6 +803,7 @@ async fn execute_download_task(
         cmd.args([
             "--newline",
             "--progress",
+            "--no-simulate",
             "--concurrent-fragments",
             "4",
             "--progress-template",
@@ -713,12 +859,24 @@ async fn execute_download_task(
         if settings.embed_metadata {
             cmd.arg("--add-metadata");
         }
-        if settings.embed_thumbnail && (safe_container == "mp4" || safe_container == "mkv" || safe_audio == "mp3" || safe_audio == "m4a") {
+        // Never download/embed thumbnails on playlists or when disabled/skipped
+        if !is_playlist_task
+            && !req.skip_thumbnail
+            && settings.embed_thumbnail
+            && (safe_container == "mp4" || safe_container == "mkv" || safe_audio == "mp3" || safe_audio == "m4a")
+        {
             cmd.args(["--embed-thumbnail", "--convert-thumbnails", "jpg"]);
         }
 
-        if let Some(ref items) = safe_playlist {
-            cmd.args(["--yes-playlist", "--playlist-items", items]);
+        if let Some((ref items, _)) = safe_playlist {
+            cmd.args([
+                "--yes-playlist",
+                "--ignore-errors",
+                "--playlist-items",
+                items,
+                "--print",
+                "before_dl:ZDL_ITEM|%(playlist_autonumber)s|%(n_entries)s|%(title)s",
+            ]);
         } else {
             cmd.arg("--no-playlist");
         }
@@ -731,7 +889,11 @@ async fn execute_download_task(
         state
             .update_task(&task_id, |t| {
                 t.status = "preparing".to_string();
-                t.stage_detail = "Conectando e preparando streams...".to_string();
+                t.stage_detail = if is_playlist_task && initial_playlist_total > 1 {
+                    format!("Conectando à playlist ({} faixas selecionadas)...", initial_playlist_total)
+                } else {
+                    "Conectando e preparando streams...".to_string()
+                };
                 t.error = None;
             })
             .await;
@@ -739,7 +901,7 @@ async fn execute_download_task(
         let mut child = match cmd.spawn() {
             Ok(c) => c,
             Err(e) => {
-                final_err = format!("Erro ao iniciar download: {}", e);
+                final_err = translate_error(&format!("Erro ao iniciar download: {}", e));
                 break;
             }
         };
@@ -755,10 +917,78 @@ async fn execute_download_task(
             req.container.to_uppercase()
         };
         let out_handle = tokio::spawn(async move {
+            let mut pl_index: usize = 1;
+            let mut pl_total: usize = initial_playlist_total;
+            let mut pl_title: Option<String> = None;
+            let mut completed_files: usize = 0;
+
             if let Some(out) = stdout {
                 let mut reader = BufReader::new(out).lines();
                 while let Ok(Some(line)) = reader.next_line().await {
-                    if let Some(rest) = line.strip_prefix("ZDL_PROG|") {
+                    if let Some(rest) = line.strip_prefix("ZDL_ITEM|") {
+                        let parts: Vec<&str> = rest.splitn(3, '|').collect();
+                        if parts.len() >= 3 {
+                            if let Ok(idx) = parts[0].trim().parse::<usize>() {
+                                if idx > 0 {
+                                    pl_index = idx;
+                                }
+                            }
+                            if let Ok(tot) = parts[1].trim().parse::<usize>() {
+                                if tot > 0 && pl_total <= 1 {
+                                    pl_total = tot;
+                                }
+                            }
+                            let title = parts[2].trim();
+                            if !title.is_empty() && title != "NA" {
+                                pl_title = Some(title.to_string());
+                            }
+                            let idx_now = pl_index;
+                            let tot_now = pl_total.max(idx_now);
+                            let title_now = pl_title.clone();
+                            let overall = compute_playlist_progress(idx_now, tot_now, 0.0, false);
+                            state_out
+                                .update_task(&tid_out, |t| {
+                                    t.status = "downloading".to_string();
+                                    if tot_now > 1 {
+                                        t.playlist_index = Some(idx_now);
+                                        t.playlist_total = Some(tot_now);
+                                        t.progress = t.progress.max(overall);
+                                    }
+                                    t.current_item_title = title_now.clone();
+                                    t.item_progress = Some(0.0);
+                                    t.stage_detail = match &title_now {
+                                        Some(name) if tot_now > 1 => {
+                                            format!("Faixa {} de {} · Preparando: {}", idx_now, tot_now, name)
+                                        }
+                                        Some(name) => format!("Preparando: {}", name),
+                                        None if tot_now > 1 => {
+                                            format!("Faixa {} de {} · Preparando...", idx_now, tot_now)
+                                        }
+                                        None => "Preparando mídia...".to_string(),
+                                    };
+                                })
+                                .await;
+                        }
+                    } else if let Some((idx, tot)) = parse_downloading_item_line(&line) {
+                        pl_index = idx;
+                        if tot > 0 {
+                            pl_total = tot;
+                        }
+                        let overall = compute_playlist_progress(pl_index, pl_total, 0.0, false);
+                        let title_now = pl_title.clone();
+                        state_out
+                            .update_task(&tid_out, |t| {
+                                t.status = "downloading".to_string();
+                                t.playlist_index = Some(pl_index);
+                                t.playlist_total = Some(pl_total);
+                                t.progress = t.progress.max(overall);
+                                t.item_progress = Some(0.0);
+                                if title_now.is_none() {
+                                    t.stage_detail = format!("Faixa {} de {} · Iniciando download...", pl_index, pl_total);
+                                }
+                            })
+                            .await;
+                    } else if let Some(rest) = line.strip_prefix("ZDL_PROG|") {
                         let parts: Vec<&str> = rest.split('|').collect();
                         if parts.len() >= 4 {
                             let pct_raw = parts[0].trim().trim_end_matches('%');
@@ -766,11 +996,33 @@ async fn execute_download_task(
                             let speed = parts[1].trim().replace("NA", "");
                             let eta = parts[2].trim().replace("NA", "");
                             let total = parts[3].trim().replace("NA", "");
+                            let idx_now = pl_index;
+                            let tot_now = pl_total;
+                            let title_now = pl_title.clone();
+                            let overall = compute_playlist_progress(idx_now, tot_now, pct, false);
                             state_out
                                 .update_task(&tid_out, |t| {
                                     t.status = "downloading".to_string();
-                                    t.stage_detail = "Baixando mídia...".to_string();
-                                    t.progress = pct;
+                                    if tot_now > 1 {
+                                        t.playlist_index = Some(idx_now);
+                                        t.playlist_total = Some(tot_now);
+                                        t.progress = t.progress.max(overall);
+                                        t.item_progress = Some(pct);
+                                        t.stage_detail = match &title_now {
+                                            Some(name) => format!(
+                                                "Faixa {} de {} · {} ({:.0}%)",
+                                                idx_now, tot_now, name, pct
+                                            ),
+                                            None => format!(
+                                                "Faixa {} de {} · Baixando ({:.0}%)...",
+                                                idx_now, tot_now, pct
+                                            ),
+                                        };
+                                    } else {
+                                        t.stage_detail = "Baixando mídia...".to_string();
+                                        t.progress = pct;
+                                        t.item_progress = None;
+                                    }
                                     t.speed = speed;
                                     t.eta = eta;
                                     if !total.is_empty() && total != "~" {
@@ -781,29 +1033,76 @@ async fn execute_download_task(
                         }
                     } else if let Some(filepath) = line.strip_prefix("ZDL_FILE|") {
                         let fp = filepath.trim().to_string();
+                        completed_files += 1;
+                        let done_count = completed_files;
+                        let tot_now = pl_total;
                         state_out
                             .update_task(&tid_out, |t| {
                                 t.output_path = Some(fp);
+                                if tot_now > 1 {
+                                    let done_pct =
+                                        ((done_count as f32 / tot_now as f32) * 100.0).min(99.5);
+                                    t.progress = t.progress.max(done_pct);
+                                    t.item_progress = Some(100.0);
+                                }
                             })
                             .await;
                     } else if line.contains("[Merger]") || line.contains("[VideoRemuxer]") {
                         let ext = target_ext.clone();
+                        let idx_now = pl_index;
+                        let tot_now = pl_total;
+                        let title_now = pl_title.clone();
+                        let overall = compute_playlist_progress(idx_now, tot_now, 100.0, true);
                         state_out
                             .update_task(&tid_out, |t| {
                                 t.status = "merging".to_string();
-                                t.stage_detail = format!("Mesclando vídeo e áudio para {} (FFmpeg)...", ext);
-                                t.progress = 99.0;
+                                if tot_now > 1 {
+                                    t.progress = t.progress.max(overall);
+                                    t.item_progress = Some(100.0);
+                                    t.stage_detail = match &title_now {
+                                        Some(name) => format!(
+                                            "Faixa {} de {} · Mesclando {} (FFmpeg): {}",
+                                            idx_now, tot_now, ext, name
+                                        ),
+                                        None => format!(
+                                            "Faixa {} de {} · Mesclando {} (FFmpeg)...",
+                                            idx_now, tot_now, ext
+                                        ),
+                                    };
+                                } else {
+                                    t.stage_detail = format!("Mesclando vídeo e áudio para {} (FFmpeg)...", ext);
+                                    t.progress = 99.0;
+                                }
                                 t.speed = String::new();
                                 t.eta = String::new();
                             })
                             .await;
                     } else if line.contains("[ExtractAudio]") {
                         let ext = target_ext.clone();
+                        let idx_now = pl_index;
+                        let tot_now = pl_total;
+                        let title_now = pl_title.clone();
+                        let overall = compute_playlist_progress(idx_now, tot_now, 100.0, true);
                         state_out
                             .update_task(&tid_out, |t| {
                                 t.status = "merging".to_string();
-                                t.stage_detail = format!("Convertendo áudio para {} (FFmpeg)...", ext);
-                                t.progress = 99.0;
+                                if tot_now > 1 {
+                                    t.progress = t.progress.max(overall);
+                                    t.item_progress = Some(100.0);
+                                    t.stage_detail = match &title_now {
+                                        Some(name) => format!(
+                                            "Faixa {} de {} · Convertendo para {} (FFmpeg): {}",
+                                            idx_now, tot_now, ext, name
+                                        ),
+                                        None => format!(
+                                            "Faixa {} de {} · Convertendo para {} (FFmpeg)...",
+                                            idx_now, tot_now, ext
+                                        ),
+                                    };
+                                } else {
+                                    t.stage_detail = format!("Convertendo áudio para {} (FFmpeg)...", ext);
+                                    t.progress = 99.0;
+                                }
                                 t.speed = String::new();
                                 t.eta = String::new();
                             })
@@ -813,7 +1112,9 @@ async fn execute_download_task(
                             .update_task(&tid_out, |t| {
                                 t.status = "merging".to_string();
                                 t.stage_detail = "Embutindo legendas no arquivo...".to_string();
-                                t.progress = 99.0;
+                                if pl_total <= 1 {
+                                    t.progress = 99.0;
+                                }
                                 t.speed = String::new();
                                 t.eta = String::new();
                             })
@@ -823,7 +1124,9 @@ async fn execute_download_task(
                             .update_task(&tid_out, |t| {
                                 t.status = "merging".to_string();
                                 t.stage_detail = "Embutindo capa no arquivo...".to_string();
-                                t.progress = 99.0;
+                                if pl_total <= 1 {
+                                    t.progress = 99.0;
+                                }
                                 t.speed = String::new();
                                 t.eta = String::new();
                             })
@@ -832,8 +1135,14 @@ async fn execute_download_task(
                         state_out
                             .update_task(&tid_out, |t| {
                                 t.status = "merging".to_string();
-                                t.stage_detail = "Gravando metadados...".to_string();
-                                t.progress = 99.0;
+                                t.stage_detail = if pl_total > 1 {
+                                    format!("Faixa {} de {} · Gravando metadados...", pl_index, pl_total)
+                                } else {
+                                    "Gravando metadados...".to_string()
+                                };
+                                if pl_total <= 1 {
+                                    t.progress = 99.0;
+                                }
                                 t.speed = String::new();
                                 t.eta = String::new();
                             })
@@ -841,29 +1150,30 @@ async fn execute_download_task(
                     }
                 }
             }
+            completed_files
         });
 
         let err_handle = tokio::spawn(async move {
             let mut last_err = String::new();
+            let mut error_count: usize = 0;
             let mut no_space = false;
             if let Some(err) = stderr {
                 let mut reader = BufReader::new(err).lines();
                 while let Ok(Some(line)) = reader.next_line().await {
                     let lower = line.to_lowercase();
-                    if lower.contains("no space left") || lower.contains("espaço insuficiente") || lower.contains("not enough space") {
+                    if lower.contains("no space left")
+                        || lower.contains("espaço insuficiente")
+                        || lower.contains("not enough space")
+                    {
                         no_space = true;
                     }
                     if line.contains("ERROR:") {
+                        error_count += 1;
                         last_err = line.trim().to_string();
                     }
                 }
             }
-            if no_space {
-                "Espaço insuficiente no disco durante a mesclagem do FFmpeg (vídeos 4K precisam do dobro do tamanho livre temporariamente)."
-                    .to_string()
-            } else {
-                last_err
-            }
+            (last_err, error_count, no_space)
         });
 
         let status = tokio::select! {
@@ -876,8 +1186,8 @@ async fn execute_download_task(
             }
         };
 
-        let _ = out_handle.await;
-        let last_err = err_handle.await.unwrap_or_default();
+        let completed_files = out_handle.await.unwrap_or(0);
+        let (last_err, error_count, no_space) = err_handle.await.unwrap_or_default();
 
         if was_cancelled {
             break;
@@ -885,8 +1195,25 @@ async fn execute_download_task(
         if let Ok(s) = status {
             if s.success() {
                 final_ok = true;
+                if is_playlist_task && error_count > 0 {
+                    final_note = format!(
+                        "{} baixada(s) · {} indisponível(is) ignorada(s)",
+                        completed_files, error_count
+                    );
+                }
                 break;
             }
+        }
+
+        // Em playlists com --ignore-errors, se ao menos 1 faixa foi baixada, conclui com aviso
+        if is_playlist_task && completed_files > 0 && !no_space {
+            final_ok = true;
+            final_note = format!(
+                "{} baixada(s) · {} indisponível(is) ignorada(s)",
+                completed_files,
+                error_count.max(1)
+            );
+            break;
         }
 
         // If browser cookies failed due to Windows Chrome/Edge SQLite lock, retry automatically without cookies
@@ -899,14 +1226,11 @@ async fn execute_download_task(
             continue;
         }
 
-        final_err = if is_browser_cookie_lock_error(&last_err) {
-            "O navegador bloqueou o banco de cookies no Windows (feche o Chrome/Edge ou use Firefox / cookies.txt em Configurações)."
-                .to_string()
-        } else if last_err.is_empty() {
-            "Download falhou. Verifique sua conexão ou configure cookies para sites restritos."
+        final_err = if no_space {
+            "Espaço insuficiente no disco durante a mesclagem do FFmpeg (vídeos 4K precisam do dobro do tamanho livre temporariamente)."
                 .to_string()
         } else {
-            last_err
+            translate_error(&last_err)
         };
         break;
     }
@@ -921,8 +1245,9 @@ async fn execute_download_task(
             state
                 .update_task(&task_id, |t| {
                     t.status = "completed".to_string();
-                    t.stage_detail = String::new();
+                    t.stage_detail = final_note.clone();
                     t.progress = 100.0;
+                    t.item_progress = None;
                     t.speed = String::new();
                     t.eta = String::new();
                     if t.output_path.is_none() {
@@ -935,6 +1260,7 @@ async fn execute_download_task(
                 .update_task(&task_id, |t| {
                     t.status = "error".to_string();
                     t.stage_detail = String::new();
+                    t.item_progress = None;
                     t.speed = String::new();
                     t.eta = String::new();
                     t.error = Some(final_err);
@@ -945,4 +1271,50 @@ async fn execute_download_task(
 
     state.persist().await;
     drop(permit);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        compute_playlist_progress, parse_and_compact_playlist_items, parse_downloading_item_line,
+        MAX_PLAYLIST_SELECTION,
+    };
+
+    #[test]
+    fn compacts_and_limits_playlist_items() {
+        let (compacted, count) = parse_and_compact_playlist_items("1,2,3,5,6,10").unwrap();
+        assert_eq!(compacted, "1-3,5-6,10");
+        assert_eq!(count, 6);
+
+        let all_50 = (1..=MAX_PLAYLIST_SELECTION)
+            .map(|n| n.to_string())
+            .collect::<Vec<_>>()
+            .join(",");
+        let (c50, n50) = parse_and_compact_playlist_items(&all_50).unwrap();
+        assert_eq!(c50, format!("1-{}", MAX_PLAYLIST_SELECTION));
+        assert_eq!(n50, MAX_PLAYLIST_SELECTION);
+
+        let over_limit = format!("1-{}", MAX_PLAYLIST_SELECTION + 1);
+        let err = parse_and_compact_playlist_items(&over_limit).unwrap_err();
+        assert!(err.contains("Limite máximo"));
+    }
+
+    #[test]
+    fn computes_monotonic_playlist_progress() {
+        let p1 = compute_playlist_progress(1, 10, 50.0, false);
+        let p2 = compute_playlist_progress(1, 10, 100.0, true);
+        let p3 = compute_playlist_progress(5, 10, 50.0, false);
+        assert!(p1 > 4.0 && p1 < 5.0);
+        assert!(p2 > 9.0 && p2 < 10.0);
+        assert!(p3 > 44.0 && p3 < 45.0);
+    }
+
+    #[test]
+    fn parses_yt_dlp_item_progress_line() {
+        assert_eq!(
+            parse_downloading_item_line("[download] Downloading item 3 of 15"),
+            Some((3, 15))
+        );
+        assert_eq!(parse_downloading_item_line("[download] 42.1% of 10MiB"), None);
+    }
 }

@@ -7,7 +7,7 @@ import {
   RefreshCw,
   Save,
   Upload,
-} from 'lucide-react';
+} from './icons/solarIcons';
 import type { AppSettings, EngineStatus } from '../types';
 import { APP_VERSION, type UpdaterState } from '../lib/updater';
 import { CustomSelect } from './CustomSelect';
@@ -215,9 +215,9 @@ export function SettingsView({
 
           <div className="z-setting-row">
             <div>
-              <div style={{ fontWeight: 500 }}>Embutir capa no arquivo</div>
+              <div style={{ fontWeight: 500 }}>Embutir capa no arquivo (vídeos avulsos)</div>
               <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
-                Converte a thumbnail para JPG e anexa ao MP4/MP3
+                Opcional (desativado por padrão e ignorado em playlists para maior velocidade)
               </div>
             </div>
             <button

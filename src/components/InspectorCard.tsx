@@ -9,9 +9,33 @@ import {
   Music,
   Square,
   Subtitles,
-} from 'lucide-react';
-import type { AppSettings, DownloadRequest, MediaInfo } from '../types';
+} from './icons/solarIcons';
+import {
+  MAX_PLAYLIST_SELECTION,
+  type AppSettings,
+  type DownloadRequest,
+  type MediaInfo,
+} from '../types';
 import { formatBytes, formatDuration } from '../lib/platform';
+
+function compactPlaylistIndices(indices: number[]): string {
+  if (indices.length === 0) return '';
+  const sorted = [...new Set(indices)].sort((a, b) => a - b);
+  const ranges: string[] = [];
+  let start = sorted[0];
+  let end = sorted[0];
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i] === end + 1) {
+      end = sorted[i];
+    } else {
+      ranges.push(start === end ? `${start}` : `${start}-${end}`);
+      start = sorted[i];
+      end = sorted[i];
+    }
+  }
+  ranges.push(start === end ? `${start}` : `${start}-${end}`);
+  return ranges.join(',');
+}
 
 interface InspectorCardProps {
   media: MediaInfo;
@@ -44,7 +68,7 @@ export function InspectorCard({
   const [selectedSubs, setSelectedSubs] = useState<string[]>([]);
   const [embedSubs, setEmbedSubs] = useState(true);
   const [selectedIndices, setSelectedIndices] = useState<number[]>(() =>
-    media.playlistEntries.map((e) => e.index)
+    media.playlistEntries.slice(0, MAX_PLAYLIST_SELECTION).map((e) => e.index)
   );
 
   // Sliding pill refs (transitions-dev tabs pattern)
@@ -76,17 +100,27 @@ export function InspectorCard({
     );
   };
 
+  const limitReached = selectedIndices.length >= MAX_PLAYLIST_SELECTION;
+  const exceedsLimit = media.playlistEntries.length > MAX_PLAYLIST_SELECTION;
+
   const toggleEntry = (idx: number) => {
-    setSelectedIndices((prev) =>
-      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx].sort((a, b) => a - b)
-    );
+    setSelectedIndices((prev) => {
+      if (prev.includes(idx)) {
+        return prev.filter((i) => i !== idx);
+      }
+      if (prev.length >= MAX_PLAYLIST_SELECTION) {
+        return prev;
+      }
+      return [...prev, idx].sort((a, b) => a - b);
+    });
   };
 
   const handleDownload = () => {
     const isAudioMode = tab === 'audio';
+    const clampedIndices = selectedIndices.slice(0, MAX_PLAYLIST_SELECTION);
     const playlistItems =
-      media.isPlaylist && selectedIndices.length > 0
-        ? selectedIndices.join(',')
+      media.isPlaylist && clampedIndices.length > 0
+        ? compactPlaylistIndices(clampedIndices)
         : undefined;
 
     onStartDownload({
@@ -101,6 +135,8 @@ export function InspectorCard({
       subtitleLangs: selectedSubs,
       embedSubtitles: embedSubs,
       playlistItems,
+      playlistTotal: media.isPlaylist ? clampedIndices.length : undefined,
+      skipThumbnail: media.isPlaylist,
     });
   };
 
@@ -112,7 +148,9 @@ export function InspectorCard({
       : 'Sem cookies';
 
   const ctaLabel = media.isPlaylist
-    ? `Baixar ${selectedIndices.length} ${selectedIndices.length === 1 ? 'vídeo' : 'vídeos'}`
+    ? tab === 'audio'
+      ? `Baixar ${selectedIndices.length} ${selectedIndices.length === 1 ? 'faixa' : 'faixas'}`
+      : `Baixar ${selectedIndices.length} ${selectedIndices.length === 1 ? 'vídeo' : 'vídeos'}`
     : tab === 'audio'
     ? `Baixar ${audioFormat.toUpperCase()}`
     : `Baixar ${selectedHeight ? `${selectedHeight}p ` : ''}${container.toUpperCase()}`;
@@ -306,17 +344,28 @@ export function InspectorCard({
         {media.isPlaylist && media.playlistEntries.length > 0 && (
           <div className="playlist-box">
             <div className="playlist-head">
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
-                <ListVideo size={15} />
-                Itens da playlist ({selectedIndices.length}/{media.playlistEntries.length})
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+                  <ListVideo size={15} />
+                  Itens da playlist ({selectedIndices.length}/{media.playlistEntries.length})
+                </span>
+                {(exceedsLimit || limitReached) && (
+                  <span className="playlist-limit-badge">
+                    Máx. {MAX_PLAYLIST_SELECTION} por download{limitReached ? ' · limite atingido' : ''}
+                  </span>
+                )}
+              </div>
               <div style={{ display: 'flex', gap: 6 }}>
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm"
-                  onClick={() => setSelectedIndices(media.playlistEntries.map((e) => e.index))}
+                  onClick={() =>
+                    setSelectedIndices(
+                      media.playlistEntries.slice(0, MAX_PLAYLIST_SELECTION).map((e) => e.index)
+                    )
+                  }
                 >
-                  <CheckSquare size={13} /> Todos
+                  <CheckSquare size={13} /> {exceedsLimit ? `Primeiros ${MAX_PLAYLIST_SELECTION}` : 'Todos'}
                 </button>
                 <button
                   type="button"
@@ -330,16 +379,25 @@ export function InspectorCard({
             <div className="playlist-list">
               {media.playlistEntries.map((entry) => {
                 const checked = selectedIndices.includes(entry.index);
+                const disabled = !checked && limitReached;
                 return (
                   <div
                     key={entry.index}
-                    className="playlist-row"
+                    className={`playlist-row ${disabled ? 'disabled' : ''}`}
                     role="checkbox"
                     aria-checked={checked}
-                    tabIndex={0}
-                    onClick={() => toggleEntry(entry.index)}
+                    aria-disabled={disabled}
+                    title={
+                      disabled
+                        ? `Limite máximo de ${MAX_PLAYLIST_SELECTION} itens por download atingido. Desmarque algum item para selecionar este.`
+                        : undefined
+                    }
+                    tabIndex={disabled ? -1 : 0}
+                    onClick={() => {
+                      if (!disabled) toggleEntry(entry.index);
+                    }}
                     onKeyDown={(e) => {
-                      if (e.key === ' ' || e.key === 'Enter') {
+                      if (!disabled && (e.key === ' ' || e.key === 'Enter')) {
                         e.preventDefault();
                         toggleEntry(entry.index);
                       }
