@@ -60,7 +60,7 @@ export function UrlBar({
   return (
     <form className="url-form" onSubmit={handleSubmit}>
       <div className={`url-capsule ${error ? 'has-error' : ''} ${shaking ? 't-shake' : ''}`}>
-        <Link2 size={17} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+        <Link2 size={18} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
 
         <input
           ref={inputRef}
@@ -91,7 +91,7 @@ export function UrlBar({
             }}
             title="Limpar e voltar à tela inicial"
           >
-            <X size={15} />
+            <X size={16} />
             {hasResult ? 'Limpar' : ''}
           </button>
         )}
@@ -109,7 +109,7 @@ export function UrlBar({
         )}
 
         <button type="submit" className="btn btn-primary btn-lg" disabled={loading}>
-          {loading ? <Loader2 size={15} className="spin" /> : <Search size={15} />}
+          {loading ? <Loader2 size={16} className="spin" /> : <Search size={16} />}
           {loading ? 'Analisando' : 'Analisar'}
         </button>
       </div>

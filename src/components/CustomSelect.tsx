@@ -165,7 +165,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
           {selectedOpt ? selectedOpt.label : placeholder}
         </span>
         <ChevronDown
-          size={15}
+          size={16}
           className={`custom-select-caret ${open ? 'rotated' : ''}`}
         />
       </button>

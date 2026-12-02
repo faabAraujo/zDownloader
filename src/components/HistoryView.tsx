@@ -67,7 +67,7 @@ export function HistoryView({
     <div className="t-view">
       <div className="z-toolbar">
         <div className="z-search-pill">
-          <Search size={15} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+          <Search size={16} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
           <input
             type="text"
             value={query}
@@ -125,19 +125,19 @@ export function HistoryView({
                     </span>
 
                     <span className="z-detail-chip mono">
-                      <Film size={13} />
+                      <Film size={14} />
                       {task.formatLabel}
                     </span>
 
                     {task.totalSize && task.totalSize !== 'N/A' && (
                       <span className="z-detail-chip mono">
-                        <HardDrive size={13} />
+                        <HardDrive size={14} />
                         {task.totalSize}
                       </span>
                     )}
 
                     <span className="z-detail-chip mono">
-                      <Calendar size={13} />
+                      <Calendar size={14} />
                       {task.createdAt}
                     </span>
                   </div>

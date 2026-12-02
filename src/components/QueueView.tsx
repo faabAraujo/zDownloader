@@ -162,7 +162,7 @@ export function QueueView({ tasks, onCancel, onRemove, onOpenPath }: QueueViewPr
                     className="btn btn-ghost danger"
                     onClick={() => onCancel(task.id)}
                   >
-                    <X size={15} />
+                    <X size={16} />
                     Cancelar
                   </button>
                 )}

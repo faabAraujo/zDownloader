@@ -335,7 +335,7 @@ textarea {
 
 .z-nav-item svg {
   flex-shrink: 0;
-  transition: transform 240ms var(--ease-smooth-out), color 220ms var(--ease-smooth-out);
+  transition: color 220ms var(--ease-smooth-out);
 }
 
 .z-sidebar.collapsed .z-nav-item {
@@ -355,10 +355,6 @@ textarea {
   background: transparent;
   color: var(--accent-pill-text);
   font-weight: 550;
-}
-
-.z-nav-item.active svg {
-  transform: scale(1.06);
 }
 
 .z-nav-left {

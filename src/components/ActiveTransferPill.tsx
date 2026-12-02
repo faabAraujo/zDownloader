@@ -78,7 +78,7 @@ export function ActiveTransferPill({
         </div>
 
         <div className="floating-action-circle" aria-hidden="true">
-          <ArrowUpRight size={17} strokeWidth={2.4} />
+          <ArrowUpRight size={18} strokeWidth={2} />
         </div>
       </button>
     </div>

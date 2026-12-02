@@ -100,18 +100,18 @@ O atributo raiz obrigatório em `<html>` é `data-theme`, **sempre persistido** 
    - Aplicado identicamente em **Fila**, **Histórico** e **Ajustes**:
      - Container com `padding: 24px 28px 22px` e `gap: 16px` (borderless).
      - Ícone Solar `Bold` (`24px`) dentro de badge `.view-header-icon` (`44×44px`, `radius: 14px`, `background: var(--accent-soft)`, `color: var(--accent)`).
-     - Título `.view-title` em `21px` bold (`letter-spacing: -0.022em`, `line-height: 1.18`), subtítulo `.view-subtitle` em `12.5px`, e barra de ações `.view-header-actions` com botões em `height: 32px` e filtros segmentados `.toolbar-group` (`radius: 999px; padding: 3px`) com ícone `Outline` `13px` antes do texto.
+     - Título `.view-title` em `21px` bold (`letter-spacing: -0.022em`, `line-height: 1.18`), subtítulo `.view-subtitle` em `12.5px`, e barra de ações `.view-header-actions` com botões em `height: 32px` e filtros segmentados `.toolbar-group` (`radius: 999px; padding: 3px`) com ícone `Linear` `13px` antes do texto.
 4. **Efeito Atmosférico & Rolagem Híbrida:**
    - Brilho radial na Home (`.horizon-arc` / `.horizon-rim`) derivado **exclusivamente** de `color-mix(in srgb, var(--accent) ...)` — proibido hex hardcoded.
    - **Listas internas roláveis** (ex.: `.playlist-list` no `InspectorCard`): usam barra fina de `4px` arredondada **sem setas** (`::-webkit-scrollbar-button { display: none }`) e `scrollbar-gutter: stable`.
    - **Workspace principal (fluxos longos):** mantém scrollbars nativas ocultas (`scrollbar-width: none`) acompanhadas de `.scroll-hint-fade` com degradê na cor `--bg-panel` e pílula `28×28px` centralizada.
 5. **Iconografia Oficial — Solar Icons (`@solar-icons/react` via `src/components/icons/solarIcons.tsx`):**
    - `Bold`: itens de menu da sidebar, cabeçalhos de tela (`.view-header-icon`), estados vazios e destaques de marca.
-   - `Outline`: controles, botões de ação, filtros segmentados (`13px`), checkboxes (`Square` / `CheckSquare` `18px`), ações do rodapé e controles de janela.
+   - `Linear`: controles, botões de ação, filtros segmentados (`13px`), checkboxes (`Square` / `CheckSquare` `18px`), ações do rodapé e controles de janela.
 6. **Controles Unificados:**
    - **Botões:** pílula `999px` borderless em 3 alturas (`--btn-h-sm: 32px`, `--btn-h-md: 38px`, `--btn-h-lg: 44px`), `:active` `scale(0.975)`, `:disabled` `opacity: 0.42`.
    - **Selects:** sempre `<CustomSelect />` via Portal (`z-index: var(--z-popover)`). Proibido `<select>` nativo.
-   - **Checkboxes:** `Square` / `CheckSquare` (`Solar Outline`, `18px`, cor `--accent` quando marcado) ou `18×18px`, `radius: 6px`, borderless tonal (`var(--bg-card-hover)` → `var(--accent)`).
+   - **Checkboxes:** `Square` / `CheckSquare` (`Solar Linear`, `18px`, cor `--accent` quando marcado) ou `18×18px`, `radius: 6px`, borderless tonal (`var(--bg-card-hover)` → `var(--accent)`).
    - **Switches:** `40×22px` (thumb `16px`), `role="switch"` + `aria-checked`.
    - **Toasts:** centralizados na base (`bottom: 24px; left: 50%`), pílula `999px` borderless com ícone semântico (`--success`, `--danger`, `--accent`).
    - **Acessibilidade:** `:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }`.
@@ -136,7 +136,7 @@ O atributo raiz obrigatório em `<html>` é `data-theme`, **sempre persistido** 
 ## 6. Checklist de Conformidade Visual (para Novas Telas / Features / PRs)
 
 - [ ] A nova UI usa exclusivamente tokens de `src/styles/tokens.css` e `src/styles/motion.css` (`0` hex hardcoded em `app.css`)?
-- [ ] Usa **Solar Icons (`@solar-icons/react`)** com `Bold` em menus/headers/estados vazios e `Outline` em controles/ações?
+- [ ] Usa **Solar Icons (`@solar-icons/react`)** com `Bold` em menus/headers/estados vazios e `Linear` em controles/ações?
 - [ ] Foi testada em **`monolito-noir`** e **`monolito-claro`** com persistência de tema?
 - [ ] Todos os botões seguem formato pílula (`999px`) e alturas `32 / 38 / 44px`?
 - [ ] Todos os selects usam `<CustomSelect />` (nenhum `<select>` nativo)?

@@ -1,85 +1,85 @@
 import React from 'react';
 import {
   AddBoldIcon,
-  AddOutlineIcon,
+  AddLinearIcon,
   AltArrowDownBoldIcon,
-  AltArrowDownOutlineIcon,
+  AltArrowDownLinearIcon,
   ArrowRightUpBoldIcon,
-  ArrowRightUpOutlineIcon,
+  ArrowRightUpLinearIcon,
   BoltBoldIcon,
-  BoltOutlineIcon,
+  BoltLinearIcon,
   CalendarBoldIcon,
-  CalendarOutlineIcon,
+  CalendarLinearIcon,
   CheckBoldIcon,
   CheckCircleBoldIcon,
-  CheckCircleOutlineIcon,
-  CheckOutlineIcon,
+  CheckCircleLinearIcon,
+  CheckLinearIcon,
   CheckSquareBoldIcon,
-  CheckSquareOutlineIcon,
+  CheckSquareLinearIcon,
   ClapperboardBoldIcon,
-  ClapperboardOutlineIcon,
+  ClapperboardLinearIcon,
   ClipboardBoldIcon,
-  ClipboardOutlineIcon,
+  ClipboardLinearIcon,
   ClockCircleBoldIcon,
-  ClockCircleOutlineIcon,
+  ClockCircleLinearIcon,
   CloseBoldIcon,
-  CloseOutlineIcon,
+  CloseLinearIcon,
   CopyBoldIcon,
-  CopyOutlineIcon,
+  CopyLinearIcon,
   DangerCircleBoldIcon,
-  DangerCircleOutlineIcon,
+  DangerCircleLinearIcon,
   DisketteBoldIcon,
-  DisketteOutlineIcon,
+  DisketteLinearIcon,
   DownloadBoldIcon,
-  DownloadOutlineIcon,
+  DownloadLinearIcon,
   FolderBoldIcon,
-  FolderOutlineIcon,
+  FolderLinearIcon,
   InfoCircleBoldIcon,
-  InfoCircleOutlineIcon,
+  InfoCircleLinearIcon,
   KeyBoldIcon,
-  KeyOutlineIcon,
+  KeyLinearIcon,
   LayersBoldIcon,
-  LayersOutlineIcon,
+  LayersLinearIcon,
   LinkBoldIcon,
-  LinkOutlineIcon,
+  LinkLinearIcon,
   ListBoldIcon,
-  ListOutlineIcon,
+  ListLinearIcon,
   MagnifierBoldIcon,
-  MagnifierOutlineIcon,
+  MagnifierLinearIcon,
   MinusBoldIcon,
-  MinusOutlineIcon,
+  MinusLinearIcon,
   MoonBoldIcon,
-  MoonOutlineIcon,
+  MoonLinearIcon,
   MusicNoteBoldIcon,
-  MusicNoteOutlineIcon,
+  MusicNoteLinearIcon,
   NotesBoldIcon,
-  NotesOutlineIcon,
+  NotesLinearIcon,
   PanelLeftCloseBoldIcon,
-  PanelLeftCloseOutlineIcon,
+  PanelLeftCloseLinearIcon,
   PanelLeftOpenBoldIcon,
-  PanelLeftOpenOutlineIcon,
+  PanelLeftOpenLinearIcon,
   RefreshBoldIcon,
-  RefreshOutlineIcon,
+  RefreshLinearIcon,
   RestartBoldIcon,
-  RestartOutlineIcon,
+  RestartLinearIcon,
   ServerBoldIcon,
-  ServerOutlineIcon,
+  ServerLinearIcon,
   StopBoldIcon,
-  StopOutlineIcon,
+  StopLinearIcon,
   SunBoldIcon,
-  SunOutlineIcon,
+  SunLinearIcon,
   TrashBinTrashBoldIcon,
-  TrashBinTrashOutlineIcon,
+  TrashBinTrashLinearIcon,
   Tuning2BoldIcon,
-  Tuning2OutlineIcon,
+  Tuning2LinearIcon,
   UndoLeftRoundBoldIcon,
-  UndoLeftRoundOutlineIcon,
+  UndoLeftRoundLinearIcon,
   UploadBoldIcon,
-  UploadOutlineIcon,
+  UploadLinearIcon,
   type IconProps as BaseSolarIconProps,
 } from '@solar-icons/react';
 
-export type SolarWeight = 'Outline' | 'Bold';
+export type SolarWeight = 'Linear' | 'Bold';
 
 export interface SolarIconProps extends Omit<BaseSolarIconProps, 'color'> {
   size?: number | string;
@@ -90,10 +90,10 @@ export interface SolarIconProps extends Omit<BaseSolarIconProps, 'color'> {
 
 type RawSolarComp = React.ComponentType<BaseSolarIconProps>;
 
-function createSolarIcon(OutlineComp: RawSolarComp, BoldComp: RawSolarComp) {
+function createSolarIcon(LinearComp: RawSolarComp, BoldComp: RawSolarComp) {
   const IconWrapper: React.FC<SolarIconProps> = ({
     size = 16,
-    weight = 'Outline',
+    weight = 'Linear',
     strokeWidth,
     className,
     color,
@@ -101,14 +101,23 @@ function createSolarIcon(OutlineComp: RawSolarComp, BoldComp: RawSolarComp) {
   }) => {
     if (weight === 'Bold') {
       const cls = className ? `solar-bold-icon ${className}` : 'solar-bold-icon';
-      return <BoldComp size={size} color={color} className={cls} {...rest} />;
+      return (
+        <BoldComp
+          size={size}
+          color={color}
+          shapeRendering="geometricPrecision"
+          className={cls}
+          {...rest}
+        />
+      );
     }
-    const cls = className ? `solar-outline-icon ${className}` : 'solar-outline-icon';
+    const cls = className ? `solar-linear-icon ${className}` : 'solar-linear-icon';
     return (
-      <OutlineComp
+      <LinearComp
         size={size}
         color={color}
-        strokeWidth={strokeWidth ?? 1}
+        strokeWidth={strokeWidth ?? 1.75}
+        shapeRendering="geometricPrecision"
         className={cls}
         {...rest}
       />
@@ -117,41 +126,41 @@ function createSolarIcon(OutlineComp: RawSolarComp, BoldComp: RawSolarComp) {
   return IconWrapper;
 }
 
-export const AlertCircle = createSolarIcon(DangerCircleOutlineIcon, DangerCircleBoldIcon);
-export const ArrowUpRight = createSolarIcon(ArrowRightUpOutlineIcon, ArrowRightUpBoldIcon);
-export const Calendar = createSolarIcon(CalendarOutlineIcon, CalendarBoldIcon);
-export const Check = createSolarIcon(CheckOutlineIcon, CheckBoldIcon);
-export const CheckCircle2 = createSolarIcon(CheckCircleOutlineIcon, CheckCircleBoldIcon);
-export const CheckSquare = createSolarIcon(CheckSquareOutlineIcon, CheckSquareBoldIcon);
-export const ChevronDown = createSolarIcon(AltArrowDownOutlineIcon, AltArrowDownBoldIcon);
-export const Clipboard = createSolarIcon(ClipboardOutlineIcon, ClipboardBoldIcon);
-export const Clock = createSolarIcon(ClockCircleOutlineIcon, ClockCircleBoldIcon);
-export const Cookie = createSolarIcon(KeyOutlineIcon, KeyBoldIcon);
-export const Copy = createSolarIcon(CopyOutlineIcon, CopyBoldIcon);
-export const Download = createSolarIcon(DownloadOutlineIcon, DownloadBoldIcon);
-export const Film = createSolarIcon(ClapperboardOutlineIcon, ClapperboardBoldIcon);
-export const FolderOpen = createSolarIcon(FolderOutlineIcon, FolderBoldIcon);
-export const HardDrive = createSolarIcon(ServerOutlineIcon, ServerBoldIcon);
-export const Info = createSolarIcon(InfoCircleOutlineIcon, InfoCircleBoldIcon);
-export const Layers = createSolarIcon(LayersOutlineIcon, LayersBoldIcon);
-export const Link2 = createSolarIcon(LinkOutlineIcon, LinkBoldIcon);
-export const ListVideo = createSolarIcon(ListOutlineIcon, ListBoldIcon);
-export const Loader2 = createSolarIcon(RefreshOutlineIcon, RefreshBoldIcon);
-export const Minus = createSolarIcon(MinusOutlineIcon, MinusBoldIcon);
-export const Moon = createSolarIcon(MoonOutlineIcon, MoonBoldIcon);
-export const Music = createSolarIcon(MusicNoteOutlineIcon, MusicNoteBoldIcon);
-export const PanelLeftClose = createSolarIcon(PanelLeftCloseOutlineIcon, PanelLeftCloseBoldIcon);
-export const PanelLeftOpen = createSolarIcon(PanelLeftOpenOutlineIcon, PanelLeftOpenBoldIcon);
-export const Plus = createSolarIcon(AddOutlineIcon, AddBoldIcon);
-export const RefreshCw = createSolarIcon(RestartOutlineIcon, RestartBoldIcon);
-export const RotateCcw = createSolarIcon(UndoLeftRoundOutlineIcon, UndoLeftRoundBoldIcon);
-export const Save = createSolarIcon(DisketteOutlineIcon, DisketteBoldIcon);
-export const Search = createSolarIcon(MagnifierOutlineIcon, MagnifierBoldIcon);
-export const SlidersHorizontal = createSolarIcon(Tuning2OutlineIcon, Tuning2BoldIcon);
-export const Square = createSolarIcon(StopOutlineIcon, StopBoldIcon);
-export const Subtitles = createSolarIcon(NotesOutlineIcon, NotesBoldIcon);
-export const Sun = createSolarIcon(SunOutlineIcon, SunBoldIcon);
-export const Trash2 = createSolarIcon(TrashBinTrashOutlineIcon, TrashBinTrashBoldIcon);
-export const Upload = createSolarIcon(UploadOutlineIcon, UploadBoldIcon);
-export const X = createSolarIcon(CloseOutlineIcon, CloseBoldIcon);
-export const Zap = createSolarIcon(BoltOutlineIcon, BoltBoldIcon);
+export const AlertCircle = createSolarIcon(DangerCircleLinearIcon, DangerCircleBoldIcon);
+export const ArrowUpRight = createSolarIcon(ArrowRightUpLinearIcon, ArrowRightUpBoldIcon);
+export const Calendar = createSolarIcon(CalendarLinearIcon, CalendarBoldIcon);
+export const Check = createSolarIcon(CheckLinearIcon, CheckBoldIcon);
+export const CheckCircle2 = createSolarIcon(CheckCircleLinearIcon, CheckCircleBoldIcon);
+export const CheckSquare = createSolarIcon(CheckSquareLinearIcon, CheckSquareBoldIcon);
+export const ChevronDown = createSolarIcon(AltArrowDownLinearIcon, AltArrowDownBoldIcon);
+export const Clipboard = createSolarIcon(ClipboardLinearIcon, ClipboardBoldIcon);
+export const Clock = createSolarIcon(ClockCircleLinearIcon, ClockCircleBoldIcon);
+export const Cookie = createSolarIcon(KeyLinearIcon, KeyBoldIcon);
+export const Copy = createSolarIcon(CopyLinearIcon, CopyBoldIcon);
+export const Download = createSolarIcon(DownloadLinearIcon, DownloadBoldIcon);
+export const Film = createSolarIcon(ClapperboardLinearIcon, ClapperboardBoldIcon);
+export const FolderOpen = createSolarIcon(FolderLinearIcon, FolderBoldIcon);
+export const HardDrive = createSolarIcon(ServerLinearIcon, ServerBoldIcon);
+export const Info = createSolarIcon(InfoCircleLinearIcon, InfoCircleBoldIcon);
+export const Layers = createSolarIcon(LayersLinearIcon, LayersBoldIcon);
+export const Link2 = createSolarIcon(LinkLinearIcon, LinkBoldIcon);
+export const ListVideo = createSolarIcon(ListLinearIcon, ListBoldIcon);
+export const Loader2 = createSolarIcon(RefreshLinearIcon, RefreshBoldIcon);
+export const Minus = createSolarIcon(MinusLinearIcon, MinusBoldIcon);
+export const Moon = createSolarIcon(MoonLinearIcon, MoonBoldIcon);
+export const Music = createSolarIcon(MusicNoteLinearIcon, MusicNoteBoldIcon);
+export const PanelLeftClose = createSolarIcon(PanelLeftCloseLinearIcon, PanelLeftCloseBoldIcon);
+export const PanelLeftOpen = createSolarIcon(PanelLeftOpenLinearIcon, PanelLeftOpenBoldIcon);
+export const Plus = createSolarIcon(AddLinearIcon, AddBoldIcon);
+export const RefreshCw = createSolarIcon(RestartLinearIcon, RestartBoldIcon);
+export const RotateCcw = createSolarIcon(UndoLeftRoundLinearIcon, UndoLeftRoundBoldIcon);
+export const Save = createSolarIcon(DisketteLinearIcon, DisketteBoldIcon);
+export const Search = createSolarIcon(MagnifierLinearIcon, MagnifierBoldIcon);
+export const SlidersHorizontal = createSolarIcon(Tuning2LinearIcon, Tuning2BoldIcon);
+export const Square = createSolarIcon(StopLinearIcon, StopBoldIcon);
+export const Subtitles = createSolarIcon(NotesLinearIcon, NotesBoldIcon);
+export const Sun = createSolarIcon(SunLinearIcon, SunBoldIcon);
+export const Trash2 = createSolarIcon(TrashBinTrashLinearIcon, TrashBinTrashBoldIcon);
+export const Upload = createSolarIcon(UploadLinearIcon, UploadBoldIcon);
+export const X = createSolarIcon(CloseLinearIcon, CloseBoldIcon);
+export const Zap = createSolarIcon(BoltLinearIcon, BoltBoldIcon);

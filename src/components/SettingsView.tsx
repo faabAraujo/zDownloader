@@ -121,7 +121,7 @@ export function SettingsView({
 
         {updater.stage === 'up-to-date' && (
           <div style={{ fontSize: 13, color: 'var(--success)', display: 'flex', alignItems: 'center', gap: 7 }}>
-            <CheckCircle2 size={15} />
+            <CheckCircle2 size={16} />
             Você já está na versão mais recente.
           </div>
         )}
@@ -345,7 +345,7 @@ export function SettingsView({
 
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <button type="submit" className="btn btn-primary" disabled={saving}>
-            {saving ? <Loader2 size={15} className="spin" /> : <Save size={15} />}
+            {saving ? <Loader2 size={16} className="spin" /> : <Save size={16} />}
             Salvar ajustes
           </button>
         </div>

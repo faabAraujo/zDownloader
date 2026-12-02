@@ -123,7 +123,7 @@ export function Titlebar({ hasUpdate, updateVersion, onOpenUpdate }: TitlebarPro
           title="Minimizar"
           aria-label="Minimizar"
         >
-          <Minus size={15} />
+          <Minus size={16} />
         </button>
 
         <button
@@ -133,7 +133,7 @@ export function Titlebar({ hasUpdate, updateVersion, onOpenUpdate }: TitlebarPro
           title={maximized ? 'Restaurar' : 'Maximizar'}
           aria-label={maximized ? 'Restaurar' : 'Maximizar'}
         >
-          {maximized ? <Copy size={13} /> : <Square size={13} />}
+          {maximized ? <Copy size={14} /> : <Square size={14} />}
         </button>
 
         <button
@@ -143,7 +143,7 @@ export function Titlebar({ hasUpdate, updateVersion, onOpenUpdate }: TitlebarPro
           title="Fechar"
           aria-label="Fechar"
         >
-          <X size={15} />
+          <X size={16} />
         </button>
       </div>
     </header>

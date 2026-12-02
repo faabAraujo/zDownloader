@@ -346,7 +346,7 @@ export function InspectorCard({
             <div className="playlist-head">
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
-                  <ListVideo size={15} />
+                  <ListVideo size={16} />
                   Itens da playlist ({selectedIndices.length}/{media.playlistEntries.length})
                 </span>
                 {(exceedsLimit || limitReached) && (
@@ -365,14 +365,14 @@ export function InspectorCard({
                     )
                   }
                 >
-                  <CheckSquare size={13} /> {exceedsLimit ? `Primeiros ${MAX_PLAYLIST_SELECTION}` : 'Todos'}
+                  <CheckSquare size={14} /> {exceedsLimit ? `Primeiros ${MAX_PLAYLIST_SELECTION}` : 'Todos'}
                 </button>
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm"
                   onClick={() => setSelectedIndices([])}
                 >
-                  <Square size={13} /> Nenhum
+                  <Square size={14} /> Nenhum
                 </button>
               </div>
             </div>
@@ -433,7 +433,7 @@ export function InspectorCard({
           onClick={handleDownload}
           disabled={media.isPlaylist && selectedIndices.length === 0}
         >
-          <Download size={15} />
+          <Download size={16} />
           {ctaLabel}
         </button>
       </div>
