@@ -282,7 +282,7 @@ textarea {
   font-size: 11.5px;
   font-weight: var(--weight-semibold);
   color: var(--text-muted);
-  padding: 12px 14px 6px;
+  padding: 12px 18px 6px;
 }
 
 .z-nav {
@@ -330,7 +330,12 @@ textarea {
 }
 
 .z-nav-item:active {
-  transform: scale(var(--scale-small));
+  transform: scale(0.985);
+}
+
+.z-nav-item svg {
+  flex-shrink: 0;
+  transition: transform 240ms var(--ease-smooth-out), color 220ms var(--ease-smooth-out);
 }
 
 .z-sidebar.collapsed .z-nav-item {
@@ -349,7 +354,11 @@ textarea {
 .z-nav-item.active {
   background: transparent;
   color: var(--accent-pill-text);
-  font-weight: var(--weight-semibold);
+  font-weight: 550;
+}
+
+.z-nav-item.active svg {
+  transform: scale(1.06);
 }
 
 .z-nav-left {
@@ -393,7 +402,7 @@ textarea {
 .z-foot-actions {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 6px;
 }
 
 .z-sidebar.collapsed .z-sidebar-foot {
@@ -409,6 +418,7 @@ textarea {
   gap: 6px;
 }
 
+.z-sidebar.collapsed .z-icon-btn,
 .z-sidebar.collapsed .z-engine-btn {
   width: 36px;
   height: 36px;

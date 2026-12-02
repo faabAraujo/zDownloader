@@ -135,7 +135,7 @@ export function Sidebar({
             title="Início"
           >
             <span className="z-nav-left">
-              <Zap size={16} weight="BoldDuotone" />
+              <Zap size={17} weight="BoldDuotone" />
               {!collapsed && 'Início'}
             </span>
           </button>
@@ -147,7 +147,7 @@ export function Sidebar({
             title="Fila"
           >
             <span className="z-nav-left">
-              <Layers size={16} weight="BoldDuotone" />
+              <Layers size={17} weight="BoldDuotone" />
               {!collapsed && 'Fila'}
             </span>
             {!collapsed && activeCount > 0 && (
@@ -162,7 +162,7 @@ export function Sidebar({
             title="Histórico"
           >
             <span className="z-nav-left">
-              <Clock size={16} weight="BoldDuotone" />
+              <Clock size={17} weight="BoldDuotone" />
               {!collapsed && 'Histórico'}
             </span>
             {!collapsed && historyCount > 0 && (
@@ -177,7 +177,7 @@ export function Sidebar({
             title="Ajustes"
           >
             <span className="z-nav-left">
-              <SlidersHorizontal size={16} weight="BoldDuotone" />
+              <SlidersHorizontal size={17} weight="BoldDuotone" />
               {!collapsed && 'Ajustes'}
             </span>
             {!collapsed && hasUpdate && (
@@ -196,7 +196,7 @@ export function Sidebar({
           title={engine?.ready ? `yt-dlp ${engine.ytDlpVersion ?? ''} · FFmpeg pronto` : 'Instalar motor'}
         >
           <Zap
-            size={14}
+            size={16}
             weight="BoldDuotone"
             style={{ color: engine?.ready ? 'var(--accent)' : 'var(--text-muted)', flexShrink: 0 }}
           />
@@ -214,7 +214,7 @@ export function Sidebar({
             title="Abrir pasta de downloads"
             aria-label="Abrir pasta de downloads"
           >
-            <FolderOpen size={15} />
+            <FolderOpen size={17} weight="BoldDuotone" />
           </button>
           <button
             type="button"
@@ -224,7 +224,11 @@ export function Sidebar({
             title={theme === 'monolito-noir' ? 'Monólito Claro' : 'Monólito Noir'}
             aria-label="Alternar tema"
           >
-            {theme === 'monolito-noir' ? <Sun size={15} /> : <Moon size={15} />}
+            {theme === 'monolito-noir' ? (
+              <Sun size={18} weight="BoldDuotone" />
+            ) : (
+              <Moon size={18} weight="BoldDuotone" />
+            )}
           </button>
         </div>
       </div>
