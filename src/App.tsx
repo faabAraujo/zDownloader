@@ -250,7 +250,7 @@ export function App() {
               {!media && !inspecting && (
                 <div className="home-lockup">
                   <div className="home-bolt" aria-hidden="true">
-                    <Zap size={26} weight="BoldDuotone" />
+                    <Zap size={26} weight="Bold" />
                   </div>
                   <h1 className="home-wordmark">zDownloader</h1>
                 </div>
@@ -330,7 +330,7 @@ export function App() {
             <header className="view-header">
               <div className="view-header-lead">
                 <div className="view-header-icon" aria-hidden="true">
-                  <Layers size={24} weight="BoldDuotone" />
+                  <Layers size={24} weight="Bold" />
                 </div>
                 <div>
                   <h1 className="view-title">Fila de downloads</h1>
@@ -365,7 +365,7 @@ export function App() {
             <header className="view-header">
               <div className="view-header-lead">
                 <div className="view-header-icon" aria-hidden="true">
-                  <Clock size={24} weight="BoldDuotone" />
+                  <Clock size={24} weight="Bold" />
                 </div>
                 <div>
                   <h1 className="view-title">Histórico</h1>
@@ -438,7 +438,7 @@ export function App() {
             <header className="view-header">
               <div className="view-header-lead">
                 <div className="view-header-icon" aria-hidden="true">
-                  <SlidersHorizontal size={24} weight="BoldDuotone" />
+                  <SlidersHorizontal size={24} weight="Bold" />
                 </div>
                 <div>
                   <h1 className="view-title">Ajustes</h1>

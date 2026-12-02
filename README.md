@@ -1,6 +1,6 @@
 # ⚡ zDownloader
 
-**Versão atual:** `v1.2.1`
+**Versão atual:** `v1.2.2`
 
 Aplicativo desktop nativo para Windows construído em **Rust + Tauri v2 + React** para baixar vídeos, áudios, legendas e playlists do **YouTube, TikTok, Instagram, Facebook, X, Twitch, Reddit e mais de 1.500 plataformas** — leve, rápido e 100% standalone (sem exigir instalação manual de dependências).
 
@@ -45,6 +45,9 @@ cargo check --manifest-path src-tauri/Cargo.toml
 ---
 
 ## Histórico de Versões
+
+### `v1.2.2` — 2026-12-02
+- **Iconografia Solar `Bold`:** substituição de todos os ícones `BoldDuotone` pela variante sólida `Bold` (`@solar-icons/react`) na sidebar, cabeçalhos de tela (`.view-header-icon`), estados vazios, destaque da tela inicial e toasts, atualizando também `solarIcons.tsx` e `DESIGN_DNA.md`.
 
 ### `v1.2.1` — 2026-12-02
 - **Padronização fina 1:1 com o Notation:** ícones do rodapé da sidebar (`Abrir pasta` e `Alternar tema`) convertidos para **Solar `BoldDuotone`** com balanceamento óptico idêntico (`17px`/`18px`) e `gap: 6px`; alinhamento horizontal exato do rótulo `Menu` (`18px`) com os itens da navegação; ícones de menu em `17px BoldDuotone` com `scale(1.06)` no ativo e `font-weight: 550`; controles da titlebar alinhados aos tamanhos exatos do Notation (`15px`/`13px`/`15px`) e botões do modo rail uniformizados em `36×36px`.

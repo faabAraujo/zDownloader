@@ -52,7 +52,7 @@ export function HistoryView({
   if (tasks.length === 0) {
     return (
       <div className="empty-box t-view">
-        <Clock size={30} weight="BoldDuotone" style={{ marginBottom: 10, color: 'var(--accent)', opacity: 0.75 }} />
+        <Clock size={30} weight="Bold" style={{ marginBottom: 10, color: 'var(--accent)', opacity: 0.75 }} />
         <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>
           Nenhum download no histórico
         </div>

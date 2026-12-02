@@ -94,19 +94,19 @@ O atributo raiz obrigatório em `<html>` é `data-theme`, **sempre persistido** 
    - Largura `264px` expandida / `72px` recolhida (rail), sem bordas.
    - Cabeçalho `48px` (`padding: 6px 8px 10px 10px`) com botão de recolher `32×32px` (ícone `16px`).
    - Badge da marca `32×32px` (`radius: 10px`) com **fundo neutro `var(--bg-card)`** e raio Solar Yellow `var(--accent)`; permanece visível no topo no modo rail.
-   - Itens de menu: altura `38px`, `padding: 0 14px`, `gap: 11px`, fonte `13.5px`, ícones **Solar `BoldDuotone` `16px`**, pílula ativa deslizante via `useSlidingIndicator`.
+   - Itens de menu: altura `38px`, `padding: 0 14px`, `gap: 11px`, fonte `13.5px`, ícones **Solar `Bold` `16px`**, pílula ativa deslizante via `useSlidingIndicator`.
    - Rodapé sem borda com animação FLIP ao expandir/recolher e botão de status do motor em pílula (`height: 34px; border-radius: 999px;`) com **texto neutro e ícone na cor `var(--accent)`** (sem bolinhas verde/vermelha gritantes).
 3. **Cabeçalho Unificado das Telas Principais (`.view-header`):**
    - Aplicado identicamente em **Fila**, **Histórico** e **Ajustes**:
      - Container com `padding: 24px 28px 22px` e `gap: 16px` (borderless).
-     - Ícone Solar `BoldDuotone` (`24px`) dentro de badge `.view-header-icon` (`44×44px`, `radius: 14px`, `background: var(--accent-soft)`, `color: var(--accent)`).
+     - Ícone Solar `Bold` (`24px`) dentro de badge `.view-header-icon` (`44×44px`, `radius: 14px`, `background: var(--accent-soft)`, `color: var(--accent)`).
      - Título `.view-title` em `21px` bold (`letter-spacing: -0.022em`, `line-height: 1.18`), subtítulo `.view-subtitle` em `12.5px`, e barra de ações `.view-header-actions` com botões em `height: 32px` e filtros segmentados `.toolbar-group` (`radius: 999px; padding: 3px`) com ícone `Outline` `13px` antes do texto.
 4. **Efeito Atmosférico & Rolagem Híbrida:**
    - Brilho radial na Home (`.horizon-arc` / `.horizon-rim`) derivado **exclusivamente** de `color-mix(in srgb, var(--accent) ...)` — proibido hex hardcoded.
    - **Listas internas roláveis** (ex.: `.playlist-list` no `InspectorCard`): usam barra fina de `4px` arredondada **sem setas** (`::-webkit-scrollbar-button { display: none }`) e `scrollbar-gutter: stable`.
    - **Workspace principal (fluxos longos):** mantém scrollbars nativas ocultas (`scrollbar-width: none`) acompanhadas de `.scroll-hint-fade` com degradê na cor `--bg-panel` e pílula `28×28px` centralizada.
 5. **Iconografia Oficial — Solar Icons (`@solar-icons/react` via `src/components/icons/solarIcons.tsx`):**
-   - `BoldDuotone`: itens de menu da sidebar, cabeçalhos de tela (`.view-header-icon`), estados vazios e destaques de marca.
+   - `Bold`: itens de menu da sidebar, cabeçalhos de tela (`.view-header-icon`), estados vazios e destaques de marca.
    - `Outline`: controles, botões de ação, filtros segmentados (`13px`), checkboxes (`Square` / `CheckSquare` `18px`), ações do rodapé e controles de janela.
 6. **Controles Unificados:**
    - **Botões:** pílula `999px` borderless em 3 alturas (`--btn-h-sm: 32px`, `--btn-h-md: 38px`, `--btn-h-lg: 44px`), `:active` `scale(0.975)`, `:disabled` `opacity: 0.42`.
@@ -136,7 +136,7 @@ O atributo raiz obrigatório em `<html>` é `data-theme`, **sempre persistido** 
 ## 6. Checklist de Conformidade Visual (para Novas Telas / Features / PRs)
 
 - [ ] A nova UI usa exclusivamente tokens de `src/styles/tokens.css` e `src/styles/motion.css` (`0` hex hardcoded em `app.css`)?
-- [ ] Usa **Solar Icons (`@solar-icons/react`)** com `BoldDuotone` em menus/headers/estados vazios e `Outline` em controles/ações?
+- [ ] Usa **Solar Icons (`@solar-icons/react`)** com `Bold` em menus/headers/estados vazios e `Outline` em controles/ações?
 - [ ] Foi testada em **`monolito-noir`** e **`monolito-claro`** com persistência de tema?
 - [ ] Todos os botões seguem formato pílula (`999px`) e alturas `32 / 38 / 44px`?
 - [ ] Todos os selects usam `<CustomSelect />` (nenhum `<select>` nativo)?

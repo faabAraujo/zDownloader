@@ -31,7 +31,7 @@ export function QueueView({ tasks, onCancel, onRemove, onOpenPath }: QueueViewPr
   if (tasks.length === 0) {
     return (
       <div className="empty-box t-view">
-        <Layers size={30} weight="BoldDuotone" style={{ marginBottom: 10, color: 'var(--accent)', opacity: 0.75 }} />
+        <Layers size={30} weight="Bold" style={{ marginBottom: 10, color: 'var(--accent)', opacity: 0.75 }} />
         <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>
           Fila vazia
         </div>

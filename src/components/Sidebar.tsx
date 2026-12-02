@@ -107,7 +107,7 @@ export function Sidebar({
             title="zDownloader"
           >
             <div className="z-brand-icon" aria-hidden="true">
-              <Zap size={17} weight="BoldDuotone" />
+              <Zap size={17} weight="Bold" />
             </div>
             {!collapsed && <span className="z-brand-name">zDownloader</span>}
           </button>
@@ -135,7 +135,7 @@ export function Sidebar({
             title="Início"
           >
             <span className="z-nav-left">
-              <Zap size={17} weight="BoldDuotone" />
+              <Zap size={17} weight="Bold" />
               {!collapsed && 'Início'}
             </span>
           </button>
@@ -147,7 +147,7 @@ export function Sidebar({
             title="Fila"
           >
             <span className="z-nav-left">
-              <Layers size={17} weight="BoldDuotone" />
+              <Layers size={17} weight="Bold" />
               {!collapsed && 'Fila'}
             </span>
             {!collapsed && activeCount > 0 && (
@@ -162,7 +162,7 @@ export function Sidebar({
             title="Histórico"
           >
             <span className="z-nav-left">
-              <Clock size={17} weight="BoldDuotone" />
+              <Clock size={17} weight="Bold" />
               {!collapsed && 'Histórico'}
             </span>
             {!collapsed && historyCount > 0 && (
@@ -177,7 +177,7 @@ export function Sidebar({
             title="Ajustes"
           >
             <span className="z-nav-left">
-              <SlidersHorizontal size={17} weight="BoldDuotone" />
+              <SlidersHorizontal size={17} weight="Bold" />
               {!collapsed && 'Ajustes'}
             </span>
             {!collapsed && hasUpdate && (
@@ -197,7 +197,7 @@ export function Sidebar({
         >
           <Zap
             size={16}
-            weight="BoldDuotone"
+            weight="Bold"
             style={{ color: engine?.ready ? 'var(--accent)' : 'var(--text-muted)', flexShrink: 0 }}
           />
           {!collapsed && (
@@ -214,7 +214,7 @@ export function Sidebar({
             title="Abrir pasta de downloads"
             aria-label="Abrir pasta de downloads"
           >
-            <FolderOpen size={17} weight="BoldDuotone" />
+            <FolderOpen size={17} weight="Bold" />
           </button>
           <button
             type="button"
@@ -225,9 +225,9 @@ export function Sidebar({
             aria-label="Alternar tema"
           >
             {theme === 'monolito-noir' ? (
-              <Sun size={18} weight="BoldDuotone" />
+              <Sun size={18} weight="Bold" />
             ) : (
-              <Moon size={18} weight="BoldDuotone" />
+              <Moon size={18} weight="Bold" />
             )}
           </button>
         </div>
