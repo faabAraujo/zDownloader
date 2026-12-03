@@ -9,7 +9,7 @@ import {
   Music,
   Square,
   Subtitles,
-} from './icons/solarIcons';
+} from 'lucide-react';
 import {
   MAX_PLAYLIST_SELECTION,
   type AppSettings,

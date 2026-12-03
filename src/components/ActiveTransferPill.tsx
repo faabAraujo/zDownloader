@@ -1,4 +1,4 @@
-import { ArrowUpRight, Film } from './icons/solarIcons';
+import { ArrowUpRight, Film } from 'lucide-react';
 import type { DownloadTask } from '../types';
 
 interface ActiveTransferPillProps {

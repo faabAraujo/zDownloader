@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isTauri } from './bridge';
 
-export const APP_VERSION = '1.2.3';
+export const APP_VERSION = '1.2.4';
 
 function translateUpdaterError(raw: string): string {
   const lower = raw.toLowerCase();

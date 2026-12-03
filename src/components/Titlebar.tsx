@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Copy, Download, Minus, Square, X } from './icons/solarIcons';
+import { Copy, Download, Minus, Square, X } from 'lucide-react';
 import { isTauri } from '../lib/bridge';
 
 interface TitlebarProps {

@@ -7,7 +7,7 @@ import {
   RefreshCw,
   Save,
   Upload,
-} from './icons/solarIcons';
+} from 'lucide-react';
 import type { AppSettings, EngineStatus } from '../types';
 import { APP_VERSION, type UpdaterState } from '../lib/updater';
 import { CustomSelect } from './CustomSelect';

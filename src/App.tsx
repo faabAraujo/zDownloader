@@ -8,7 +8,7 @@ import {
   SlidersHorizontal,
   Trash2,
   Zap,
-} from './components/icons/solarIcons';
+} from 'lucide-react';
 import type {
   AppSettings,
   DownloadRequest,
@@ -250,7 +250,7 @@ export function App() {
               {!media && !inspecting && (
                 <div className="home-lockup">
                   <div className="home-bolt" aria-hidden="true">
-                    <Zap size={26} weight="Bold" />
+                    <Zap size={26} fill="currentColor" />
                   </div>
                   <h1 className="home-wordmark">zDownloader</h1>
                 </div>
@@ -330,7 +330,7 @@ export function App() {
             <header className="view-header">
               <div className="view-header-lead">
                 <div className="view-header-icon" aria-hidden="true">
-                  <Layers size={24} weight="Bold" />
+                  <Layers size={24} />
                 </div>
                 <div>
                   <h1 className="view-title">Fila de downloads</h1>
@@ -365,7 +365,7 @@ export function App() {
             <header className="view-header">
               <div className="view-header-lead">
                 <div className="view-header-icon" aria-hidden="true">
-                  <Clock size={24} weight="Bold" />
+                  <Clock size={24} />
                 </div>
                 <div>
                   <h1 className="view-title">Histórico</h1>
@@ -438,7 +438,7 @@ export function App() {
             <header className="view-header">
               <div className="view-header-lead">
                 <div className="view-header-icon" aria-hidden="true">
-                  <SlidersHorizontal size={24} weight="Bold" />
+                  <SlidersHorizontal size={24} />
                 </div>
                 <div>
                   <h1 className="view-title">Ajustes</h1>

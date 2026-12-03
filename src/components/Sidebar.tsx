@@ -9,7 +9,7 @@ import {
   SlidersHorizontal,
   Sun,
   Zap,
-} from './icons/solarIcons';
+} from 'lucide-react';
 import type { AppSettings, EngineStatus, NavTab } from '../types';
 import { useSlidingIndicator } from '../lib/useSlidingIndicator';
 
@@ -107,7 +107,7 @@ export function Sidebar({
             title="zDownloader"
           >
             <div className="z-brand-icon" aria-hidden="true">
-              <Zap size={18} weight="Bold" />
+              <Zap size={18} fill="currentColor" />
             </div>
             {!collapsed && <span className="z-brand-name">zDownloader</span>}
           </button>
@@ -135,7 +135,7 @@ export function Sidebar({
             title="Início"
           >
             <span className="z-nav-left">
-              <Zap size={18} weight="Bold" />
+              <Zap size={18} />
               {!collapsed && 'Início'}
             </span>
           </button>
@@ -147,7 +147,7 @@ export function Sidebar({
             title="Fila"
           >
             <span className="z-nav-left">
-              <Layers size={18} weight="Bold" />
+              <Layers size={18} />
               {!collapsed && 'Fila'}
             </span>
             {!collapsed && activeCount > 0 && (
@@ -162,7 +162,7 @@ export function Sidebar({
             title="Histórico"
           >
             <span className="z-nav-left">
-              <Clock size={18} weight="Bold" />
+              <Clock size={18} />
               {!collapsed && 'Histórico'}
             </span>
             {!collapsed && historyCount > 0 && (
@@ -177,7 +177,7 @@ export function Sidebar({
             title="Ajustes"
           >
             <span className="z-nav-left">
-              <SlidersHorizontal size={18} weight="Bold" />
+              <SlidersHorizontal size={18} />
               {!collapsed && 'Ajustes'}
             </span>
             {!collapsed && hasUpdate && (
@@ -195,11 +195,10 @@ export function Sidebar({
           onClick={() => onSelectTab('settings')}
           title={engine?.ready ? `yt-dlp ${engine.ytDlpVersion ?? ''} · FFmpeg pronto` : 'Instalar motor'}
         >
-          <Zap
-            size={16}
-            weight="Bold"
-            style={{ color: engine?.ready ? 'var(--accent)' : 'var(--text-muted)', flexShrink: 0 }}
-          />
+            <Zap
+              size={16}
+              style={{ color: engine?.ready ? 'var(--accent)' : 'var(--text-muted)', flexShrink: 0 }}
+            />
           {!collapsed && (
             <span>{engine?.ready ? 'Motor pronto' : 'Instalar motor'}</span>
           )}
@@ -214,7 +213,7 @@ export function Sidebar({
             title="Abrir pasta de downloads"
             aria-label="Abrir pasta de downloads"
           >
-            <FolderOpen size={18} weight="Bold" />
+            <FolderOpen size={18} />
           </button>
           <button
             type="button"
@@ -225,9 +224,9 @@ export function Sidebar({
             aria-label="Alternar tema"
           >
             {theme === 'monolito-noir' ? (
-              <Sun size={18} weight="Bold" />
+              <Sun size={18} />
             ) : (
-              <Moon size={18} weight="Bold" />
+              <Moon size={18} />
             )}
           </button>
         </div>
